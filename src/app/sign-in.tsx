@@ -1,3 +1,4 @@
+import Constants from "expo-constants"
 import { Redirect } from "expo-router"
 import { useEffect, useState } from "react"
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native"
@@ -6,6 +7,11 @@ import { useAuth } from "@/lib/auth"
 import { useTheme } from "@/lib/theme"
 
 const DEFAULT_SERVER = process.env.EXPO_PUBLIC_SERVER_URL ?? ""
+
+// Expo Go on Android can't receive the background-agents:// redirect, so the
+// browser finishes sign-in but the app never hears back. expoGoConfig is set
+// only in Expo Go; StoreClient also matches expo-dev-client builds.
+const ANDROID_EXPO_GO = Platform.OS === "android" && Constants.expoGoConfig != null
 
 export default function SignIn() {
   const { state, signIn } = useAuth()
@@ -67,6 +73,13 @@ export default function SignIn() {
           </Pressable>
 
           {error ? <Text style={[styles.error, { color: theme.danger }]}>{error}</Text> : null}
+
+          {ANDROID_EXPO_GO ? (
+            <Text style={[styles.note, { color: theme.muted, borderColor: theme.border }]}>
+              Sign-in can't return to Expo Go on Android. Use a development build: eas build --profile
+              development --platform android
+            </Text>
+          ) : null}
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -84,4 +97,5 @@ const styles = StyleSheet.create({
   button: { borderRadius: 10, paddingVertical: 14, alignItems: "center", marginTop: 8 },
   buttonText: { fontSize: 16, fontWeight: "600" },
   error: { fontSize: 14 },
+  note: { fontSize: 13, borderWidth: 1, borderRadius: 10, padding: 12, marginTop: 8 },
 })
