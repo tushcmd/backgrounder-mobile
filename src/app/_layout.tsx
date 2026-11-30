@@ -1,0 +1,39 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { Stack } from "expo-router"
+import { StatusBar } from "expo-status-bar"
+import { useState } from "react"
+import { SafeAreaProvider } from "react-native-safe-area-context"
+import { AuthProvider } from "@/lib/auth"
+import { useTheme } from "@/lib/theme"
+
+export default function RootLayout() {
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: { queries: { retry: 1, staleTime: 5_000 } },
+      })
+  )
+  const theme = useTheme()
+
+  return (
+    <SafeAreaProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <StatusBar style="auto" />
+          <Stack
+            screenOptions={{
+              headerStyle: { backgroundColor: theme.bg },
+              headerTintColor: theme.text,
+              contentStyle: { backgroundColor: theme.bg },
+            }}
+          >
+            <Stack.Screen name="index" options={{ title: "Chats" }} />
+            <Stack.Screen name="sign-in" options={{ title: "Sign in", headerShown: false }} />
+            <Stack.Screen name="chat/[id]" options={{ title: "" }} />
+            <Stack.Screen name="auth" options={{ headerShown: false }} />
+          </Stack>
+        </AuthProvider>
+      </QueryClientProvider>
+    </SafeAreaProvider>
+  )
+}
