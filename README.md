@@ -11,6 +11,12 @@ It talks to an existing background-agents deployment (the Next.js `web` package)
 - **Chat view.** Markdown replies and collapsible tool calls, with the output shown on tap.
 - **Live output.** Follows the running agent turn over Server-Sent Events and reconnects from the last cursor. The server closes the stream on purpose every ~4 minutes, and the app also reconnects when it returns from the background.
 - **Follow-ups and stopping.** Send a follow-up prompt, using the chat's agent and model, or stop a running agent.
+- **New chat.** Pick a repo (or a new repository), base branch, agent and model, write the first prompt and start. It starts from your saved defaults, and greys out agents or models with no API key.
+- **Changes.** The branch's diff per file, with a button to wake a sleeping sandbox and an **Open pull request** button that uses your PR description setting.
+- **Jobs.** Scheduled and webhook jobs with their last run, an enable switch, and a detail page with **Run now**, the prompt and run history. Each run links to its chat and PR.
+- **Settings.** Account, credit balance and recent usage, default agent and model, PR description style, sign out. API keys are still managed on the web app.
+
+There are three tabs: Chats, Jobs and Settings. Icons are Feather from `@expo/vector-icons`. Colours come from the web app's shadcn tokens, converted to hex in `src/lib/theme.ts` with light and dark sets. No new native modules were added after the first development build, so an existing dev APK keeps working.
 
 ## Run it
 
@@ -42,13 +48,16 @@ A `401` signs you out. The token lasts 30 days, after which you sign in again.
 src/
   app/                 expo-router screens
     _layout.tsx        providers + stack
-    index.tsx          chat list (redirects to sign-in when signed out)
+    (tabs)/            Chats, Jobs, Settings (auth guard in _layout.tsx)
+    new-chat.tsx       modal: repo, branch, agent, model, first prompt
+    chat/[id]/index.tsx  messages, live status, composer, stop
+    chat/[id]/changes.tsx  diff + open PR
+    job/[id].tsx       job detail, run now, run history
     sign-in.tsx
     auth.tsx           catches the sign-in deep link when it arrives as a link (Android)
-    chat/[id].tsx      messages, live status, composer, stop
-  components/MessageView.tsx
+  components/          MessageView, PickerSheet, ui (Button, Card, Row, Badge…)
   hooks/
-    queries.ts         TanStack Query: chats, chat, send (optimistic), stop
+    queries.ts         TanStack Query: chats, jobs, settings, repos, changes, PRs
     useAgentStream.ts  follows the active turn, writes snapshots into the cache
   lib/
     api.ts             API client + session cookie
@@ -56,6 +65,7 @@ src/
     agentStream.ts     SSE stream with cursor reconnect and backoff (pure, tested)
     sse.ts             SSE parser (pure, tested)
     types.ts           API types (hand-copied from packages/common, which isn't published)
+    vendor/            agent + model lists copied from packages/common
 tests/                 node:test unit tests
 ```
 
@@ -64,11 +74,12 @@ tests/                 node:test unit tests
 ```bash
 npm run typecheck
 npm test
+npx expo lint
 ```
 
 ## Not built yet
 
-- Creating a new chat: repo and branch picker, `POST /api/chats`.
 - Push notifications when a turn finishes. This needs a server change to store Expo push tokens and notify on completion.
-- Attachments, plan mode, choosing a model per message, the terminal, diffs.
-- Scheduled jobs.
+- Attachments, plan mode, choosing a model per message, the terminal.
+- Creating or editing jobs (do that on the web app).
+- Managing API keys.
