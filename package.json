@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo/vector-icons": "^15.0.2",
     "@tanstack/react-query": "^5.108.4",
     "expo": "~58.1.0",
     "expo-constants": "~58.0.16",
@@ -25,6 +26,8 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "@types/react": "~19.3.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   },
