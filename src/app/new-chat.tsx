@@ -1,10 +1,10 @@
 import { router } from "expo-router"
 import { useMemo, useState } from "react"
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput } from "react-native"
+import { Alert, KeyboardAvoidingView, Platform, ScrollView } from "react-native"
 import { PickerSheet, type PickerItem } from "@/components/PickerSheet"
+import { Textarea } from "@/components/rn/textarea"
 import { Button, Card, Muted, Row, SectionTitle } from "@/components/ui"
 import { useBranches, useCreateChat, useRepos, useSettings } from "@/hooks/queries"
-import { radius, useTheme } from "@/lib/theme"
 import { NEW_REPOSITORY } from "@/lib/types"
 import {
   ALL_AGENTS,
@@ -21,7 +21,6 @@ import {
 type Picker = null | "repo" | "branch" | "agent" | "model"
 
 export default function NewChatScreen() {
-  const theme = useTheme()
   const settings = useSettings()
   const create = useCreateChat()
   const [picker, setPicker] = useState<Picker>(null)
@@ -98,8 +97,8 @@ export default function NewChatScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <ScrollView contentContainerClassName="p-4 pb-12" keyboardShouldPersistTaps="handled">
         <SectionTitle>Where</SectionTitle>
         <Card>
           <Row
@@ -130,18 +129,15 @@ export default function NewChatScreen() {
         </Card>
 
         <SectionTitle>Task</SectionTitle>
-        <TextInput
+        <Textarea
           value={prompt}
           onChangeText={setPrompt}
           placeholder="What should the agent do?"
-          placeholderTextColor={theme.mutedForeground}
-          multiline
-          textAlignVertical="top"
-          style={[styles.prompt, { color: theme.foreground, backgroundColor: theme.card, borderColor: theme.border }]}
+          className="h-auto min-h-[140px] rounded-lg bg-card p-3.5 text-[15px] leading-[22px]"
         />
-        <Muted style={styles.hint}>The agent works on a new branch in its own sandbox.</Muted>
+        <Muted className="mx-1 mt-2">The agent works on a new branch in its own sandbox.</Muted>
 
-        <Button title="Start agent" icon="play" onPress={start} disabled={!canStart} loading={create.isPending} style={styles.start} />
+        <Button title="Start agent" icon="play" onPress={start} disabled={!canStart} loading={create.isPending} className="mt-6" />
       </ScrollView>
 
       <PickerSheet
@@ -191,18 +187,3 @@ export default function NewChatScreen() {
     </KeyboardAvoidingView>
   )
 }
-
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  content: { padding: 16, paddingBottom: 48 },
-  prompt: {
-    minHeight: 140,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.lg,
-    padding: 14,
-    fontSize: 15,
-    lineHeight: 22,
-  },
-  hint: { marginTop: 8, marginHorizontal: 4 },
-  start: { marginTop: 24 },
-})

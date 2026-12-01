@@ -1,0 +1,94 @@
+// App icons: Lucide (what the web app uses), rendered through RNR's <Icon>
+// so they take className colours and sizes. Screens refer to icons by name;
+// add a name here to use a new one. Explicit imports keep the bundle small.
+
+import {
+  Archive,
+  ArrowUp,
+  Book,
+  Bookmark,
+  Calendar,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  CircleAlert,
+  CircleCheck,
+  Clock,
+  Cpu,
+  GitBranch,
+  GitPullRequest,
+  Inbox,
+  Layers,
+  Lock,
+  LogIn,
+  LogOut,
+  type LucideIcon,
+  MessageSquare,
+  Moon,
+  Play,
+  Plus,
+  Repeat,
+  Search,
+  Server,
+  Settings,
+  Sunrise,
+  User,
+  X,
+  Zap,
+} from "lucide-react-native"
+import { Icon } from "@/components/rn/icon"
+
+export const ICONS = {
+  "alert-circle": CircleAlert,
+  archive: Archive,
+  "arrow-up": ArrowUp,
+  book: Book,
+  bookmark: Bookmark,
+  calendar: Calendar,
+  check: Check,
+  "check-circle": CircleCheck,
+  "chevron-down": ChevronDown,
+  "chevron-right": ChevronRight,
+  clock: Clock,
+  cpu: Cpu,
+  "git-branch": GitBranch,
+  "git-pull-request": GitPullRequest,
+  inbox: Inbox,
+  layers: Layers,
+  lock: Lock,
+  "log-in": LogIn,
+  "log-out": LogOut,
+  "message-square": MessageSquare,
+  moon: Moon,
+  play: Play,
+  plus: Plus,
+  repeat: Repeat,
+  search: Search,
+  server: Server,
+  settings: Settings,
+  sunrise: Sunrise,
+  user: User,
+  x: X,
+  zap: Zap,
+} satisfies Record<string, LucideIcon>
+
+export type IconName = keyof typeof ICONS
+
+/**
+ * An app icon by name. Colour and size come from className
+ * (`text-muted-foreground size-4`), or from `color`/`size` when a value is
+ * only known at runtime (tab bar icons).
+ */
+export function Glyph({
+  name,
+  className,
+  color,
+  size,
+}: {
+  name: IconName
+  className?: string
+  color?: string
+  size?: number
+}) {
+  return <Icon as={ICONS[name]} className={className} color={color} size={size} />
+}

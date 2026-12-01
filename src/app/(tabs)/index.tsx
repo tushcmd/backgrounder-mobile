@@ -1,15 +1,13 @@
-import { Feather } from "@expo/vector-icons"
 import { router } from "expo-router"
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native"
-import { Badge, Button, Centered, EmptyState } from "@/components/ui"
+import { FlatList, Pressable, RefreshControl, View } from "react-native"
+import { Glyph } from "@/components/icons"
+import { Badge, Button, Centered, EmptyState, Text } from "@/components/ui"
 import { useChats } from "@/hooks/queries"
 import { timeAgo } from "@/lib/format"
-import { useTheme } from "@/lib/theme"
 import type { ChatSummary } from "@/lib/types"
 import { NEW_REPOSITORY } from "@/lib/types"
 
 export default function ChatsTab() {
-  const theme = useTheme()
   const { data, isLoading, isRefetching, refetch, error } = useChats()
   const newChat = () => router.push("/new-chat")
 
@@ -22,15 +20,15 @@ export default function ChatsTab() {
           data={data ?? []}
           keyExtractor={(c) => c.id}
           renderItem={({ item }) => <ChatRow chat={item} />}
-          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={theme.mutedForeground} />}
-          ItemSeparatorComponent={() => <View style={[styles.sep, { backgroundColor: theme.border }]} />}
-          contentContainerStyle={!data?.length ? styles.grow : undefined}
+          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColorClassName="accent-muted-foreground" />}
+          ItemSeparatorComponent={() => <View className="h-hairline ml-4 bg-border" />}
+          contentContainerClassName={!data?.length ? "grow" : undefined}
           ListEmptyComponent={
             <EmptyState
               icon={error ? "alert-circle" : "message-square"}
               title={error ? "Couldn't load chats" : "No chats yet"}
               body={error ? error.message : "Start an agent on one of your repos."}
-              action={!error ? <Button title="New chat" icon="plus" onPress={newChat} style={styles.emptyButton} /> : undefined}
+              action={!error ? <Button title="New chat" icon="plus" onPress={newChat} className="mt-3" /> : undefined}
             />
           }
         />
@@ -40,29 +38,28 @@ export default function ChatsTab() {
 }
 
 function ChatRow({ chat }: { chat: ChatSummary }) {
-  const theme = useTheme()
   const running = !!chat.activeAssistantMessageId
   const repo = chat.repo === NEW_REPOSITORY ? "New repository" : chat.repo
   return (
     <Pressable
       onPress={() => router.push({ pathname: "/chat/[id]", params: { id: chat.id } })}
-      style={({ pressed }) => [styles.row, { backgroundColor: pressed ? theme.accent : theme.background }]}
+      className="gap-1 px-4 py-3.5 active:bg-accent"
     >
-      <View style={styles.rowTop}>
-        {chat.pinned ? <Feather name="bookmark" size={14} color={theme.mutedForeground} /> : null}
-        <Text numberOfLines={1} style={[styles.rowTitle, { color: theme.foreground }]}>
+      <View className="flex-row items-center gap-2">
+        {chat.pinned ? <Glyph name="bookmark" className="size-3.5 text-muted-foreground" /> : null}
+        <Text numberOfLines={1} className="flex-1 text-base font-semibold">
           {chat.displayName || chat.branch || "New chat"}
         </Text>
         {running ? <Badge label="Running" variant="default" /> : null}
         {!running && chat.status === "error" ? <Badge label="Error" variant="destructive" /> : null}
       </View>
-      <Text numberOfLines={1} style={[styles.rowMeta, { color: theme.mutedForeground }]}>
+      <Text numberOfLines={1} className="text-sm text-muted-foreground">
         {repo} · {chat.agent} · {timeAgo(chat.lastActiveAt)}
       </Text>
       {chat.scheduledJobRun ? (
-        <View style={styles.jobLine}>
-          <Feather name="clock" size={12} color={theme.mutedForeground} />
-          <Text numberOfLines={1} style={[styles.rowMeta, { color: theme.mutedForeground }]}>
+        <View className="flex-row items-center gap-1.5">
+          <Glyph name="clock" className="size-3 text-muted-foreground" />
+          <Text numberOfLines={1} className="text-sm text-muted-foreground">
             {chat.scheduledJobRun.jobName}
           </Text>
         </View>
@@ -70,14 +67,3 @@ function ChatRow({ chat }: { chat: ChatSummary }) {
     </Pressable>
   )
 }
-
-const styles = StyleSheet.create({
-  grow: { flexGrow: 1 },
-  row: { paddingHorizontal: 16, paddingVertical: 14, gap: 4 },
-  rowTop: { flexDirection: "row", alignItems: "center", gap: 8 },
-  rowTitle: { flex: 1, fontSize: 16, fontWeight: "600" },
-  rowMeta: { fontSize: 13 },
-  jobLine: { flexDirection: "row", alignItems: "center", gap: 6 },
-  sep: { height: StyleSheet.hairlineWidth, marginLeft: 16 },
-  emptyButton: { marginTop: 12 },
-})

@@ -1,9 +1,10 @@
 import { memo, useState } from "react"
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native"
+import { Platform, Pressable, View } from "react-native"
 import Markdown from "react-native-markdown-display"
-import type { Theme } from "@/lib/theme"
+import { Text } from "@/components/ui"
 import { useTheme } from "@/lib/theme"
 import type { ContentBlock, Message, ToolCall } from "@/lib/types"
+import type { Theme } from "@/lib/theme"
 
 /** Older messages may have only content + toolCalls; build blocks from those. */
 function blocksOf(message: Message): ContentBlock[] {
@@ -21,12 +22,14 @@ export const MessageView = memo(function MessageView({
   message: Message
   running: boolean
 }) {
+  // The markdown renderer takes its own style object, so it still reads colours
+  // from theme.ts; everything else here uses Uniwind classes.
   const theme = useTheme()
 
   if (message.role === "user") {
     return (
-      <View style={[styles.userBubble, { backgroundColor: theme.muted }]}>
-        <Text style={[styles.userText, { color: theme.foreground }]} selectable>
+      <View className="max-w-[85%] self-end rounded-2xl bg-muted px-3.5 py-2.5">
+        <Text className="text-[15px] leading-[21px]" selectable>
           {message.content}
         </Text>
       </View>
@@ -35,7 +38,7 @@ export const MessageView = memo(function MessageView({
 
   const blocks = blocksOf(message)
   return (
-    <View style={styles.assistant}>
+    <View className="gap-2">
       {blocks.map((block, i) =>
         block.type === "text" ? (
           <Markdown key={i} style={markdownStyles(theme, !!message.isError)}>
@@ -45,36 +48,33 @@ export const MessageView = memo(function MessageView({
           <ToolCallList key={i} toolCalls={block.toolCalls} />
         )
       )}
-      {running && blocks.length === 0 ? (
-        <Text style={[styles.thinking, { color: theme.mutedForeground }]}>Starting the agent…</Text>
-      ) : null}
+      {running && blocks.length === 0 ? <Text className="text-sm italic text-muted-foreground">Starting the agent…</Text> : null}
     </View>
   )
 })
 
 function ToolCallList({ toolCalls }: { toolCalls: ToolCall[] }) {
-  const theme = useTheme()
   return (
-    <View style={[styles.tools, { borderColor: theme.border }]}>
+    <View className="gap-1.5 border-l-2 border-border pl-2.5">
       {toolCalls.map((call, i) => (
-        <ToolCallRow key={i} call={call} theme={theme} />
+        <ToolCallRow key={i} call={call} />
       ))}
     </View>
   )
 }
 
-function ToolCallRow({ call, theme }: { call: ToolCall; theme: Theme }) {
+function ToolCallRow({ call }: { call: ToolCall }) {
   const [open, setOpen] = useState(false)
   const detail = call.output || call.fullSummary
   return (
-    <Pressable onPress={() => detail && setOpen((o) => !o)} style={styles.toolRow}>
-      <Text numberOfLines={open ? undefined : 1} style={{ color: theme.mutedForeground, fontSize: 13 }}>
-        <Text style={{ color: theme.foreground, fontWeight: "600" }}>{call.tool}</Text>
+    <Pressable onPress={() => detail && setOpen((o) => !o)} className="gap-1.5">
+      <Text numberOfLines={open ? undefined : 1} className="text-sm text-muted-foreground">
+        <Text className="font-semibold">{call.tool}</Text>
         {"  "}
         {call.summary}
       </Text>
       {open && detail ? (
-        <Text selectable style={[styles.toolOutput, { color: theme.foreground, backgroundColor: theme.muted }]}>
+        <Text selectable className="rounded-md bg-muted p-2 text-xs" style={{ fontFamily: MONO }}>
           {detail.length > 4000 ? `${detail.slice(0, 4000)}\n…` : detail}
         </Text>
       ) : null}
@@ -95,13 +95,3 @@ function markdownStyles(theme: Theme, isError: boolean) {
 }
 
 const MONO = Platform.select({ ios: "Menlo", android: "monospace", default: "monospace" })
-
-const styles = StyleSheet.create({
-  userBubble: { alignSelf: "flex-end", maxWidth: "85%", borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 },
-  userText: { fontSize: 15, lineHeight: 21 },
-  assistant: { gap: 8 },
-  thinking: { fontStyle: "italic", fontSize: 14 },
-  tools: { borderLeftWidth: 2, paddingLeft: 10, gap: 6 },
-  toolRow: { gap: 6 },
-  toolOutput: { fontFamily: MONO, fontSize: 12, padding: 8, borderRadius: 6 },
-})

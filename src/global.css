@@ -1,0 +1,75 @@
+/*
+ * Theme tokens copied from the web app (packages/web/app/globals.css) so the
+ * mobile app uses the same colours. Uniwind follows the system light/dark
+ * setting by default.
+ */
+@import "tailwindcss";
+@import "uniwind";
+@import "tw-animate-css";
+
+@theme {
+  --radius: 8px;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --spacing-hairline: hairlineWidth();
+}
+
+@layer theme {
+  :root {
+    @variant light {
+      --color-background: oklch(0.99 0.001 285);
+      --color-foreground: oklch(0.15 0.005 285);
+      --color-card: oklch(1 0 0);
+      --color-card-foreground: oklch(0.15 0.005 285);
+      --color-popover: oklch(1 0 0);
+      --color-popover-foreground: oklch(0.15 0.005 285);
+      --color-primary: oklch(0.55 0.15 145);
+      --color-primary-foreground: oklch(1 0 0);
+      --color-secondary: oklch(0.95 0.005 285);
+      --color-secondary-foreground: oklch(0.25 0 0);
+      --color-muted: oklch(0.95 0.005 285);
+      --color-muted-foreground: oklch(0.5 0 0);
+      --color-accent: oklch(0.96 0.005 285);
+      --color-accent-foreground: oklch(0.15 0.005 285);
+      --color-destructive: oklch(0.55 0.2 25);
+      --color-destructive-foreground: oklch(1 0 0);
+      --color-border: oklch(0.88 0.005 285);
+      --color-input: oklch(0.88 0.005 285);
+      --color-ring: oklch(0.55 0.15 145);
+      /* App-only tokens (not in the web theme) */
+      --color-success: #16a34a;
+      --color-warning: #d97706;
+      --color-diff-add: #dcfce7;
+      --color-diff-remove: #fee2e2;
+    }
+
+    @variant dark {
+      --color-background: oklch(0.13 0.005 285);
+      --color-foreground: oklch(0.95 0 0);
+      --color-card: oklch(0.16 0.005 285);
+      --color-card-foreground: oklch(0.95 0 0);
+      --color-popover: oklch(0.18 0.005 285);
+      --color-popover-foreground: oklch(0.95 0 0);
+      --color-primary: oklch(0.65 0.15 145);
+      --color-primary-foreground: oklch(0.13 0.005 285);
+      --color-secondary: oklch(0.22 0.005 285);
+      --color-secondary-foreground: oklch(0.88 0 0);
+      --color-muted: oklch(0.2 0.005 285);
+      --color-muted-foreground: oklch(0.63 0 0);
+      --color-accent: oklch(0.22 0.008 285);
+      --color-accent-foreground: oklch(0.95 0 0);
+      --color-destructive: oklch(0.55 0.2 25);
+      --color-destructive-foreground: oklch(0.95 0 0);
+      --color-border: oklch(0.3 0.005 285);
+      --color-input: oklch(0.22 0.005 285);
+      --color-ring: oklch(0.65 0.15 145);
+      --color-success: #4ade80;
+      --color-warning: #fbbf24;
+      --color-diff-add: #12261a;
+      --color-diff-remove: #2c1416;
+    }
+  }
+}
