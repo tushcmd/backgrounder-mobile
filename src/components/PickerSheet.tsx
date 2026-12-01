@@ -1,8 +1,10 @@
-import { Feather } from "@expo/vector-icons"
 import { useMemo, useState } from "react"
-import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native"
+import { ActivityIndicator, FlatList, Modal, Pressable, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { radius, useTheme } from "@/lib/theme"
+import { Glyph } from "@/components/icons"
+import { Input } from "@/components/rn/input"
+import { Text } from "@/components/ui"
+import { cn } from "@/lib/utils"
 
 export interface PickerItem {
   key: string
@@ -44,7 +46,6 @@ export function PickerSheet({
   searchPlaceholder?: string
   header?: PickerItem[]
 }) {
-  const t = useTheme()
   const [query, setQuery] = useState("")
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -60,23 +61,22 @@ export function PickerSheet({
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
-      <SafeAreaView style={[styles.flex, { backgroundColor: t.background }]} edges={["top", "bottom"]}>
-        <View style={[styles.header, { borderBottomColor: t.border }]}>
-          <Text style={[styles.title, { color: t.foreground }]}>{title}</Text>
+      <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
+        <View className="flex-row items-center justify-between border-b border-border px-4 py-3.5">
+          <Text className="text-[17px] font-semibold">{title}</Text>
           <Pressable onPress={close} hitSlop={10} accessibilityLabel="Close">
-            <Feather name="x" size={22} color={t.foreground} />
+            <Glyph name="x" className="size-[22px]" />
           </Pressable>
         </View>
-        <View style={[styles.search, { backgroundColor: t.muted }]}>
-          <Feather name="search" size={16} color={t.mutedForeground} />
-          <TextInput
+        <View className="m-3 flex-row items-center gap-2 rounded-md bg-muted px-3">
+          <Glyph name="search" className="size-4 text-muted-foreground" />
+          <Input
             value={query}
             onChangeText={setQuery}
             placeholder={searchPlaceholder}
-            placeholderTextColor={t.mutedForeground}
             autoCapitalize="none"
             autoCorrect={false}
-            style={[styles.searchInput, { color: t.foreground }]}
+            className="h-auto flex-1 border-0 bg-transparent px-0 py-2.5 text-[15px] shadow-none"
           />
         </View>
         <FlatList
@@ -94,36 +94,30 @@ export function PickerSheet({
                   onSelect(item.key)
                   close()
                 }}
-                style={({ pressed }) => [
-                  styles.item,
-                  { borderBottomColor: t.border, backgroundColor: pressed ? t.accent : "transparent" },
-                ]}
+                className="flex-row items-center gap-2.5 border-b border-border px-4 py-3 active:bg-accent"
               >
-                <View style={styles.flex}>
-                  <View style={styles.labelRow}>
-                    {item.ready ? <View style={[styles.dot, { backgroundColor: t.primary }]} /> : null}
-                    <Text
-                      numberOfLines={1}
-                      style={[styles.label, { color: item.disabled ? t.mutedForeground : t.foreground }]}
-                    >
+                <View className="flex-1">
+                  <View className="flex-row items-center gap-2">
+                    {item.ready ? <View className="size-2 rounded-full bg-primary" /> : null}
+                    <Text numberOfLines={1} className={cn("shrink text-[15px]", item.disabled && "text-muted-foreground")}>
                       {item.label}
                     </Text>
                   </View>
                   {item.sublabel || (item.disabled && item.disabledReason) ? (
-                    <Text numberOfLines={1} style={[styles.sublabel, { color: t.mutedForeground }]}>
+                    <Text numberOfLines={1} className="mt-0.5 text-xs text-muted-foreground">
                       {item.disabled && item.disabledReason ? item.disabledReason : item.sublabel}
                     </Text>
                   ) : null}
                 </View>
-                {item.disabled ? <Feather name="lock" size={16} color={t.mutedForeground} /> : null}
-                {selected ? <Feather name="check" size={18} color={t.primary} /> : null}
+                {item.disabled ? <Glyph name="lock" className="size-4 text-muted-foreground" /> : null}
+                {selected ? <Glyph name="check" className="size-[18px] text-primary" /> : null}
               </Pressable>
             )
           }}
-          ListFooterComponent={loading ? <ActivityIndicator style={styles.footer} /> : undefined}
+          ListFooterComponent={loading ? <ActivityIndicator className="p-4" /> : undefined}
           ListEmptyComponent={
             loading ? undefined : (
-              <Text style={[styles.empty, { color: error ? t.destructive : t.mutedForeground }]}>
+              <Text className={cn("mt-8 px-6 text-center", error ? "text-destructive" : "text-muted-foreground")}>
                 {error ?? (query ? "No matches" : "Nothing here")}
               </Text>
             )
@@ -133,39 +127,3 @@ export function PickerSheet({
     </Modal>
   )
 }
-
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  title: { fontSize: 17, fontWeight: "600" },
-  search: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    margin: 12,
-    paddingHorizontal: 12,
-    borderRadius: radius.md,
-  },
-  searchInput: { flex: 1, paddingVertical: 10, fontSize: 15 },
-  item: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  labelRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
-  label: { fontSize: 15, flexShrink: 1 },
-  sublabel: { fontSize: 12, marginTop: 2 },
-  footer: { padding: 16 },
-  empty: { textAlign: "center", marginTop: 32, paddingHorizontal: 24 },
-})

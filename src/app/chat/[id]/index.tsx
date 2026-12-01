@@ -1,25 +1,15 @@
 import { Redirect, Stack, router, useLocalSearchParams } from "expo-router"
 import { useRef, useState } from "react"
-import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native"
+import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { MessageView } from "@/components/MessageView"
-import { IconButton } from "@/components/ui"
+import { Input } from "@/components/rn/input"
+import { IconButton, Text } from "@/components/ui"
 import { useChat, useSendMessage, useStopAgent } from "@/hooks/queries"
 import { useAgentStream } from "@/hooks/useAgentStream"
 import { useApi, useAuth } from "@/lib/auth"
 import { phaseLabel } from "@/lib/format"
-import { useTheme } from "@/lib/theme"
+import { cn } from "@/lib/utils"
 
 export default function ChatRoute() {
   const { state } = useAuth()
@@ -31,7 +21,6 @@ export default function ChatRoute() {
 function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const api = useApi()
-  const theme = useTheme()
   const insets = useSafeAreaInsets()
   const { data: chat, isLoading, error } = useChat(id)
   const activeId = chat?.activeAssistantMessageId ?? null
@@ -43,15 +32,15 @@ function ChatScreen() {
 
   if (isLoading) {
     return (
-      <View style={styles.center}>
+      <View className="flex-1 items-center justify-center p-6">
         <ActivityIndicator />
       </View>
     )
   }
   if (!chat) {
     return (
-      <View style={styles.center}>
-        <Text style={{ color: theme.destructive }}>{error?.message ?? "Chat not found"}</Text>
+      <View className="flex-1 items-center justify-center p-6">
+        <Text className="text-destructive">{error?.message ?? "Chat not found"}</Text>
       </View>
     )
   }
@@ -86,11 +75,11 @@ function ChatScreen() {
         }}
       />
       <KeyboardAvoidingView
-        style={styles.flex}
+        className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 0}
       >
-        <Text numberOfLines={1} style={[styles.meta, { color: theme.mutedForeground, borderColor: theme.border }]}>
+        <Text numberOfLines={1} className="border-b border-border px-4 py-2 text-xs text-muted-foreground">
           {chat.repo}
           {chat.branch ? ` · ${chat.branch}` : ""} · {chat.agent}
           {chat.model ? ` / ${chat.model}` : ""}
@@ -100,75 +89,50 @@ function ChatScreen() {
           ref={listRef}
           data={chat.messages}
           keyExtractor={(m) => m.id}
-          contentContainerStyle={styles.list}
+          contentContainerClassName="gap-4 p-4"
           renderItem={({ item }) => <MessageView message={item} running={running && item.id === activeId} />}
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
-          ListEmptyComponent={<Text style={[styles.empty, { color: theme.mutedForeground }]}>No messages yet.</Text>}
+          ListEmptyComponent={<Text className="mt-8 text-center text-muted-foreground">No messages yet.</Text>}
         />
 
         {running || stream.error ? (
-          <View style={[styles.status, { borderColor: theme.border }]}>
+          <View className="flex-row items-center gap-2.5 border-t border-border px-4 py-2.5">
             {running ? <ActivityIndicator size="small" /> : null}
-            <Text style={[styles.statusText, { color: stream.error ? theme.destructive : theme.mutedForeground }]} numberOfLines={2}>
+            <Text className={cn("flex-1 text-sm", stream.error ? "text-destructive" : "text-muted-foreground")} numberOfLines={2}>
               {stream.error ?? (stream.phase ? phaseLabel(stream.phase) : "Agent is working…")}
             </Text>
             {running ? (
               <Pressable onPress={() => stop.mutate()} disabled={stop.isPending} hitSlop={8}>
-                <Text style={{ color: theme.destructive, fontWeight: "600" }}>{stop.isPending ? "Stopping…" : "Stop"}</Text>
+                <Text className="font-semibold text-destructive">{stop.isPending ? "Stopping…" : "Stop"}</Text>
               </Pressable>
             ) : null}
           </View>
         ) : null}
 
-        <View style={[styles.composer, { borderColor: theme.border, paddingBottom: Math.max(insets.bottom, 8) }]}>
-          <TextInput
+        <View
+          className="flex-row items-end gap-2 border-t border-border px-3 pt-2"
+          style={{ paddingBottom: Math.max(insets.bottom, 8) }}
+        >
+          <Input
             value={draft}
             onChangeText={setDraft}
             placeholder={running ? "Agent is busy…" : "Ask the agent…"}
-            placeholderTextColor={theme.mutedForeground}
             editable={!running}
             multiline
-            style={[styles.input, { color: theme.foreground, backgroundColor: theme.muted }]}
+            className="h-auto max-h-[140px] flex-1 rounded-[18px] border-0 bg-muted px-3.5 py-2.5 text-[15px]"
           />
           <Pressable
             onPress={onSend}
             disabled={running || send.isPending || !draft.trim()}
-            style={[
-              styles.send,
-              { backgroundColor: theme.primary, opacity: running || send.isPending || !draft.trim() ? 0.4 : 1 },
-            ]}
+            className={cn(
+              "rounded-[18px] bg-primary px-4 py-2.5",
+              (running || send.isPending || !draft.trim()) && "opacity-40"
+            )}
           >
-            <Text style={{ color: theme.primaryForeground, fontWeight: "700" }}>Send</Text>
+            <Text className="font-bold text-primary-foreground">Send</Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>
     </>
   )
 }
-
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
-  meta: { fontSize: 12, paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
-  list: { padding: 16, gap: 16 },
-  empty: { textAlign: "center", marginTop: 32 },
-  status: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  statusText: { flex: 1, fontSize: 13 },
-  composer: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingTop: 8,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  input: { flex: 1, maxHeight: 140, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, fontSize: 15 },
-  send: { borderRadius: 18, paddingHorizontal: 16, paddingVertical: 10 },
-})

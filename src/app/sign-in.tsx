@@ -1,10 +1,12 @@
 import Constants, { ExecutionEnvironment } from "expo-constants"
 import { Redirect } from "expo-router"
 import { useState } from "react"
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native"
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
+import { Input } from "@/components/rn/input"
+import { Text } from "@/components/ui"
 import { useAuth } from "@/lib/auth"
-import { useTheme } from "@/lib/theme"
+import { cn } from "@/lib/utils"
 
 const DEFAULT_SERVER = process.env.EXPO_PUBLIC_SERVER_URL ?? ""
 
@@ -15,7 +17,6 @@ const ANDROID_EXPO_GO =
 
 export default function SignIn() {
   const { state, signIn } = useAuth()
-  const theme = useTheme()
   // Prefill with the last server used; the user's edits win once they type.
   const [editedUrl, setServerUrl] = useState<string | null>(null)
   const serverUrl = editedUrl ?? (state.status === "signedOut" && state.serverUrl ? state.serverUrl : DEFAULT_SERVER)
@@ -37,43 +38,39 @@ export default function SignIn() {
   }
 
   return (
-    <SafeAreaView style={[styles.flex, { backgroundColor: theme.background }]}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={[styles.flex, styles.center]}>
-        <View style={styles.card}>
-          <Text style={[styles.title, { color: theme.foreground }]}>Background Agents</Text>
-          <Text style={[styles.subtitle, { color: theme.mutedForeground }]}>
-            Check on your coding agents from your phone.
-          </Text>
+    <SafeAreaView className="flex-1 bg-background">
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1 justify-center px-6">
+        <View className="gap-3">
+          <Text className="text-[28px] font-bold">Background Agents</Text>
+          <Text className="mb-4 text-[15px] text-muted-foreground">Check on your coding agents from your phone.</Text>
 
-          <Text style={[styles.label, { color: theme.mutedForeground }]}>Server URL</Text>
-          <TextInput
+          <Text className="text-xs font-semibold text-muted-foreground">Server URL</Text>
+          <Input
             value={serverUrl}
             onChangeText={setServerUrl}
             placeholder="https://your-deployment.vercel.app"
-            placeholderTextColor={theme.mutedForeground}
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="url"
-            style={[styles.input, { color: theme.foreground, borderColor: theme.border, backgroundColor: theme.muted }]}
+            className="h-auto rounded-[10px] bg-muted px-3.5 py-3 text-base"
           />
 
           <Pressable
             onPress={onSignIn}
             disabled={busy || !serverUrl.trim()}
-            style={({ pressed }) => [
-              styles.button,
-              { backgroundColor: theme.primary, opacity: busy || !serverUrl.trim() ? 0.5 : pressed ? 0.85 : 1 },
-            ]}
+            className={cn("mt-2 items-center rounded-[10px] bg-primary py-3.5", (busy || !serverUrl.trim()) && "opacity-50")}
           >
-            {busy ? <ActivityIndicator color={theme.primaryForeground} /> : (
-              <Text style={[styles.buttonText, { color: theme.primaryForeground }]}>Sign in with GitHub</Text>
+            {busy ? (
+              <ActivityIndicator colorClassName="accent-primary-foreground" />
+            ) : (
+              <Text className="text-base font-semibold text-primary-foreground">Sign in with GitHub</Text>
             )}
           </Pressable>
 
-          {error ? <Text style={[styles.error, { color: theme.destructive }]}>{error}</Text> : null}
+          {error ? <Text className="text-sm text-destructive">{error}</Text> : null}
 
           {ANDROID_EXPO_GO ? (
-            <Text style={[styles.note, { color: theme.mutedForeground, borderColor: theme.border }]}>
+            <Text className="mt-2 rounded-[10px] border border-border p-3 text-sm text-muted-foreground">
               {"Sign-in can't return to Expo Go on Android. Use a development build: eas build --profile development --platform android"}
             </Text>
           ) : null}
@@ -82,17 +79,3 @@ export default function SignIn() {
     </SafeAreaView>
   )
 }
-
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  center: { justifyContent: "center", paddingHorizontal: 24 },
-  card: { gap: 12 },
-  title: { fontSize: 28, fontWeight: "700" },
-  subtitle: { fontSize: 15, marginBottom: 16 },
-  label: { fontSize: 13, fontWeight: "600" },
-  input: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
-  button: { borderRadius: 10, paddingVertical: 14, alignItems: "center", marginTop: 8 },
-  buttonText: { fontSize: 16, fontWeight: "600" },
-  error: { fontSize: 14 },
-  note: { fontSize: 13, borderWidth: 1, borderRadius: 10, padding: 12, marginTop: 8 },
-})
