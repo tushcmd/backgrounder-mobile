@@ -25,8 +25,8 @@ export const MessageView = memo(function MessageView({
 
   if (message.role === "user") {
     return (
-      <View style={[styles.userBubble, { backgroundColor: theme.userBubble }]}>
-        <Text style={[styles.userText, { color: theme.userText }]} selectable>
+      <View style={[styles.userBubble, { backgroundColor: theme.muted }]}>
+        <Text style={[styles.userText, { color: theme.foreground }]} selectable>
           {message.content}
         </Text>
       </View>
@@ -46,7 +46,7 @@ export const MessageView = memo(function MessageView({
         )
       )}
       {running && blocks.length === 0 ? (
-        <Text style={[styles.thinking, { color: theme.muted }]}>Starting the agent…</Text>
+        <Text style={[styles.thinking, { color: theme.mutedForeground }]}>Starting the agent…</Text>
       ) : null}
     </View>
   )
@@ -68,13 +68,13 @@ function ToolCallRow({ call, theme }: { call: ToolCall; theme: Theme }) {
   const detail = call.output || call.fullSummary
   return (
     <Pressable onPress={() => detail && setOpen((o) => !o)} style={styles.toolRow}>
-      <Text numberOfLines={open ? undefined : 1} style={{ color: theme.muted, fontSize: 13 }}>
-        <Text style={{ color: theme.text, fontWeight: "600" }}>{call.tool}</Text>
+      <Text numberOfLines={open ? undefined : 1} style={{ color: theme.mutedForeground, fontSize: 13 }}>
+        <Text style={{ color: theme.foreground, fontWeight: "600" }}>{call.tool}</Text>
         {"  "}
         {call.summary}
       </Text>
       {open && detail ? (
-        <Text selectable style={[styles.toolOutput, { color: theme.text, backgroundColor: theme.code }]}>
+        <Text selectable style={[styles.toolOutput, { color: theme.foreground, backgroundColor: theme.muted }]}>
           {detail.length > 4000 ? `${detail.slice(0, 4000)}\n…` : detail}
         </Text>
       ) : null}
@@ -84,12 +84,12 @@ function ToolCallRow({ call, theme }: { call: ToolCall; theme: Theme }) {
 
 function markdownStyles(theme: Theme, isError: boolean) {
   return {
-    body: { color: isError ? theme.danger : theme.text, fontSize: 15, lineHeight: 22 },
-    code_inline: { backgroundColor: theme.code, color: theme.text, borderWidth: 0, borderRadius: 4, paddingHorizontal: 3, paddingVertical: 0, fontFamily: MONO },
-    fence: { backgroundColor: theme.code, color: theme.text, borderColor: theme.border, borderRadius: 8, padding: 10, fontFamily: MONO },
-    code_block: { backgroundColor: theme.code, color: theme.text, borderColor: theme.border, borderRadius: 8, padding: 10, fontFamily: MONO },
-    link: { color: theme.accent },
-    blockquote: { backgroundColor: theme.surface, borderColor: theme.border },
+    body: { color: isError ? theme.destructive : theme.foreground, fontSize: 15, lineHeight: 22 },
+    code_inline: { backgroundColor: theme.muted, color: theme.foreground, borderWidth: 0, borderRadius: 4, paddingHorizontal: 3, paddingVertical: 0, fontFamily: MONO },
+    fence: { backgroundColor: theme.muted, color: theme.foreground, borderColor: theme.border, borderRadius: 8, padding: 10, fontFamily: MONO },
+    code_block: { backgroundColor: theme.muted, color: theme.foreground, borderColor: theme.border, borderRadius: 8, padding: 10, fontFamily: MONO },
+    link: { color: theme.primary },
+    blockquote: { backgroundColor: theme.muted, borderColor: theme.border },
     hr: { backgroundColor: theme.border },
   }
 }

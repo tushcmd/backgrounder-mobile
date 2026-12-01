@@ -18,3 +18,19 @@ const PHASE_LABELS: Record<string, string> = {
 export function phaseLabel(phase: string): string {
   return PHASE_LABELS[phase] ?? "Finishing"
 }
+
+export function scheduleLabel(job: { triggerType: "interval" | "incoming"; intervalMinutes: number }): string {
+  if (job.triggerType === "incoming") return "Webhook"
+  const m = job.intervalMinutes
+  if (m % 1440 === 0) return m === 1440 ? "Every day" : `Every ${m / 1440} days`
+  if (m % 60 === 0) return m === 60 ? "Every hour" : `Every ${m / 60} hours`
+  return `Every ${m} min`
+}
+
+export function durationLabel(ms: number): string {
+  const s = Math.max(0, Math.round(ms / 1000))
+  if (s < 60) return `${s}s`
+  const m = Math.floor(s / 60)
+  if (m < 60) return `${m}m ${s % 60}s`
+  return `${Math.floor(m / 60)}h ${m % 60}m`
+}

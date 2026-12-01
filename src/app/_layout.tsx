@@ -22,15 +22,19 @@ export default function RootLayout() {
           <StatusBar style="auto" />
           <Stack
             screenOptions={{
-              headerStyle: { backgroundColor: theme.bg },
-              headerTintColor: theme.text,
-              contentStyle: { backgroundColor: theme.bg },
+              headerStyle: { backgroundColor: theme.background },
+              headerTintColor: theme.foreground,
+              headerShadowVisible: false,
+              contentStyle: { backgroundColor: theme.background },
             }}
           >
-            <Stack.Screen name="index" options={{ title: "Chats" }} />
-            <Stack.Screen name="sign-in" options={{ title: "Sign in", headerShown: false }} />
-            <Stack.Screen name="chat/[id]" options={{ title: "" }} />
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="sign-in" options={{ headerShown: false }} />
             <Stack.Screen name="auth" options={{ headerShown: false }} />
+            <Stack.Screen name="chat/[id]/index" options={{ title: "" }} />
+            <Stack.Screen name="chat/[id]/changes" options={{ title: "Changes" }} />
+            <Stack.Screen name="job/[id]" options={{ title: "Job" }} />
+            <Stack.Screen name="new-chat" options={{ title: "New chat", presentation: "modal" }} />
           </Stack>
         </AuthProvider>
       </QueryClientProvider>

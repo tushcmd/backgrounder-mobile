@@ -19,7 +19,9 @@ export interface AgentStreamState {
  */
 export function useAgentStream(api: ApiClient, chatId: string, assistantMessageId: string | null) {
   const queryClient = useQueryClient()
-  const [state, setState] = useState<AgentStreamState>({ phase: null, error: null })
+  // Tagged with the message it belongs to, so a new run starts from a clean slate
+  // without resetting state inside the effect.
+  const [state, setState] = useState<AgentStreamState & { forId: string | null }>({ phase: null, error: null, forId: null })
   const [foregroundTick, setForegroundTick] = useState(0)
   const cursorRef = useRef(0)
 
@@ -37,7 +39,6 @@ export function useAgentStream(api: ApiClient, chatId: string, assistantMessageI
   useEffect(() => {
     if (!assistantMessageId) return
     const controller = new AbortController()
-    setState({ phase: null, error: null })
 
     void runAgentStream({
       baseUrl: api.baseUrl,
@@ -66,15 +67,15 @@ export function useAgentStream(api: ApiClient, chatId: string, assistantMessageI
           }
         })
       },
-      onPhase: (phase) => setState((s) => ({ ...s, phase })),
+      onPhase: (phase) => setState((s) => ({ forId: assistantMessageId, error: null, ...(s.forId === assistantMessageId ? s : {}), phase })),
       onComplete: (complete) => {
-        setState({ phase: null, error: complete.status === "error" ? complete.error ?? "Agent failed" : null })
+        setState({ forId: assistantMessageId, phase: null, error: complete.status === "error" ? complete.error ?? "Agent failed" : null })
         // The server has now persisted the turn and cleared activeAssistantMessageId.
         void queryClient.invalidateQueries({ queryKey: chatKey(chatId) })
         void queryClient.invalidateQueries({ queryKey: chatsKey })
       },
       onFatal: (error) => {
-        setState({ phase: null, error: error.message })
+        setState({ forId: assistantMessageId, phase: null, error: error.message })
         void queryClient.invalidateQueries({ queryKey: chatKey(chatId) })
       },
     })
@@ -82,5 +83,8 @@ export function useAgentStream(api: ApiClient, chatId: string, assistantMessageI
     return () => controller.abort()
   }, [api, chatId, assistantMessageId, foregroundTick, queryClient])
 
-  return state
+  // A newer run hides the previous run's phase/error; once a run ends (id → null)
+  // its final error stays visible.
+  if (assistantMessageId && state.forId !== assistantMessageId) return { phase: null, error: null }
+  return { phase: state.phase, error: state.error }
 }
