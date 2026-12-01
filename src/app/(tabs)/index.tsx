@@ -3,6 +3,7 @@ import { FlatList, Pressable, RefreshControl, View } from "react-native"
 import { Badge, Button, Centered, EmptyState, Text } from "@/components/ui"
 import { Glyph } from "@/components/icons"
 import { useChats } from "@/hooks/queries"
+import { useNow } from "@/hooks/useNow"
 import { timeAgo } from "@/lib/format"
 import type { ChatSummary } from "@/lib/types"
 import { NEW_REPOSITORY } from "@/lib/types"
@@ -39,6 +40,7 @@ export default function ChatsTab() {
 
 function ChatRow({ chat }: { chat: ChatSummary }) {
   const running = !!chat.activeAssistantMessageId
+  const now = useNow()
   const repo = chat.repo === NEW_REPOSITORY ? "New repository" : chat.repo
   return (
     <Pressable
@@ -54,7 +56,7 @@ function ChatRow({ chat }: { chat: ChatSummary }) {
         {!running && chat.status === "error" ? <Badge variant="destructive"><Text>Error</Text></Badge> : null}
       </View>
       <Text numberOfLines={1} className="text-sm text-muted-foreground">
-        {repo} · {chat.agent} · {timeAgo(chat.lastActiveAt)}
+        {repo} · {chat.agent} · {timeAgo(chat.lastActiveAt, now)}
       </Text>
       {chat.scheduledJobRun ? (
         <View className="flex-row items-center gap-1.5">

@@ -4,12 +4,14 @@ import { PortalHost } from "@rn-primitives/portal"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { Stack } from "expo-router"
 import { StatusBar } from "expo-status-bar"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { AuthProvider } from "@/lib/auth"
+import { wireQueryFocus } from "@/lib/focus"
 import { useCSSVariable } from "uniwind"
 
 export default function RootLayout() {
+  useEffect(wireQueryFocus, [])
   const [queryClient] = useState(
     () =>
       new QueryClient({
