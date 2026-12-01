@@ -46,6 +46,21 @@ export interface ChatSummary {
   updatedAt: number
   lastActiveAt: number
   messageCount: number
+  sandboxId?: string | null
+  planModeEnabled?: boolean
+  uncommittedFilesCount?: number
+  hasCommits?: boolean
+  scheduledJobRun?: {
+    jobId: string
+    jobName: string
+    triggerType: "interval" | "incoming"
+    status: RunStatus
+    startedAt: number
+    completedAt: number | null
+    prUrl: string | null
+    prNumber: number | null
+    error: string | null
+  } | null
 }
 
 /** GET /api/chats/:chatId → chat fields plus its messages */
@@ -98,3 +113,124 @@ export interface StreamComplete {
 }
 
 export type StreamPhase = "cleaning" | "usage" | "pushing" | "checking" | string
+
+// --- New chat ---------------------------------------------------------------
+
+/** repo value for a chat that starts without a GitHub repo. */
+export const NEW_REPOSITORY = "__new__"
+
+export interface CreateChatBody {
+  repo: string
+  baseBranch?: string
+  agent?: string
+  model?: string
+  planModeEnabled?: boolean
+}
+
+export interface GitHubRepo {
+  id?: number
+  name: string
+  full_name: string
+  owner: { login: string; avatar_url?: string }
+  default_branch: string
+  private: boolean
+  description?: string | null
+}
+
+// --- Scheduled jobs ---------------------------------------------------------
+
+export type RunStatus = "pending" | "running" | "completed" | "error"
+
+export interface ScheduledJobRun {
+  id: string
+  status: RunStatus
+  startedAt: number
+  completedAt: number | null
+  branch?: string | null
+  baseBranch?: string | null
+  commitCount?: number
+  prUrl: string | null
+  prNumber: number | null
+  error: string | null
+  chatId: string | null
+}
+
+export interface ScheduledJob {
+  id: string
+  name: string
+  prompt: string
+  repo: string
+  baseBranch: string
+  agent: string
+  model: string | null
+  triggerType: "interval" | "incoming"
+  intervalMinutes: number
+  enabled: boolean
+  nextRunAt: number
+  autoPR: boolean
+  continueFromLastRun: boolean
+  consecutiveFailures: number
+  createdAt: number
+  updatedAt: number
+  incomingToken: string | null
+  lastRun: ScheduledJobRun | null
+}
+
+// --- User -------------------------------------------------------------------
+
+export interface UserSettings {
+  defaultAgent: string | null
+  defaultModel: string | null
+  theme: "light" | "dark" | "system"
+  defaultPrDescriptionType: "short" | "long" | "commits" | "none"
+  notifyOnAgentFinished: boolean
+  notifyOnAgentCommitted: boolean
+  [key: string]: unknown
+}
+
+export interface SettingsResponse {
+  settings: UserSettings
+  credentialFlags: import("./vendor/agents").CredentialFlags
+  creditBalanceUsd: number | null
+  creditsMode: "balance" | "none"
+  availableCreditsUsd: number
+}
+
+export interface CreditTransaction {
+  id: string
+  amountUsd: number
+  balanceAfterUsd: number
+  type: string
+  description: string | null
+  createdAt: string
+}
+
+export interface SessionUser {
+  name?: string | null
+  email?: string | null
+  image?: string | null
+}
+
+// --- Changes ----------------------------------------------------------------
+
+export interface ChangedFile {
+  path: string
+  status: "added" | "deleted" | "modified" | "renamed"
+  additions: number
+  deletions: number
+  binary: boolean
+  lines: string[]
+  uncommitted: boolean
+}
+
+export interface ChangesResponse {
+  baseBranch: string
+  files: ChangedFile[]
+  truncated: boolean
+}
+
+export interface PullRequest {
+  url: string
+  number: number
+  title: string
+}

@@ -1,6 +1,6 @@
-import Constants from "expo-constants"
+import Constants, { ExecutionEnvironment } from "expo-constants"
 import { Redirect } from "expo-router"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { useAuth } from "@/lib/auth"
@@ -9,20 +9,18 @@ import { useTheme } from "@/lib/theme"
 const DEFAULT_SERVER = process.env.EXPO_PUBLIC_SERVER_URL ?? ""
 
 // Expo Go on Android can't receive the background-agents:// redirect, so the
-// browser finishes sign-in but the app never hears back. expoGoConfig is set
-// only in Expo Go; StoreClient also matches expo-dev-client builds.
-const ANDROID_EXPO_GO = Platform.OS === "android" && Constants.expoGoConfig != null
+// browser finishes sign-in but the app never hears back.
+const ANDROID_EXPO_GO =
+  Platform.OS === "android" && Constants.executionEnvironment === ExecutionEnvironment.StoreClient
 
 export default function SignIn() {
   const { state, signIn } = useAuth()
   const theme = useTheme()
-  const [serverUrl, setServerUrl] = useState(DEFAULT_SERVER)
+  // Prefill with the last server used; the user's edits win once they type.
+  const [editedUrl, setServerUrl] = useState<string | null>(null)
+  const serverUrl = editedUrl ?? (state.status === "signedOut" && state.serverUrl ? state.serverUrl : DEFAULT_SERVER)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (state.status === "signedOut" && state.serverUrl) setServerUrl(state.serverUrl)
-  }, [state])
 
   if (state.status === "signedIn") return <Redirect href="/" />
 
@@ -39,24 +37,24 @@ export default function SignIn() {
   }
 
   return (
-    <SafeAreaView style={[styles.flex, { backgroundColor: theme.bg }]}>
+    <SafeAreaView style={[styles.flex, { backgroundColor: theme.background }]}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={[styles.flex, styles.center]}>
         <View style={styles.card}>
-          <Text style={[styles.title, { color: theme.text }]}>Background Agents</Text>
-          <Text style={[styles.subtitle, { color: theme.muted }]}>
+          <Text style={[styles.title, { color: theme.foreground }]}>Background Agents</Text>
+          <Text style={[styles.subtitle, { color: theme.mutedForeground }]}>
             Check on your coding agents from your phone.
           </Text>
 
-          <Text style={[styles.label, { color: theme.muted }]}>Server URL</Text>
+          <Text style={[styles.label, { color: theme.mutedForeground }]}>Server URL</Text>
           <TextInput
             value={serverUrl}
             onChangeText={setServerUrl}
             placeholder="https://your-deployment.vercel.app"
-            placeholderTextColor={theme.muted}
+            placeholderTextColor={theme.mutedForeground}
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="url"
-            style={[styles.input, { color: theme.text, borderColor: theme.border, backgroundColor: theme.surface }]}
+            style={[styles.input, { color: theme.foreground, borderColor: theme.border, backgroundColor: theme.muted }]}
           />
 
           <Pressable
@@ -64,20 +62,19 @@ export default function SignIn() {
             disabled={busy || !serverUrl.trim()}
             style={({ pressed }) => [
               styles.button,
-              { backgroundColor: theme.accent, opacity: busy || !serverUrl.trim() ? 0.5 : pressed ? 0.85 : 1 },
+              { backgroundColor: theme.primary, opacity: busy || !serverUrl.trim() ? 0.5 : pressed ? 0.85 : 1 },
             ]}
           >
-            {busy ? <ActivityIndicator color={theme.accentText} /> : (
-              <Text style={[styles.buttonText, { color: theme.accentText }]}>Sign in with GitHub</Text>
+            {busy ? <ActivityIndicator color={theme.primaryForeground} /> : (
+              <Text style={[styles.buttonText, { color: theme.primaryForeground }]}>Sign in with GitHub</Text>
             )}
           </Pressable>
 
-          {error ? <Text style={[styles.error, { color: theme.danger }]}>{error}</Text> : null}
+          {error ? <Text style={[styles.error, { color: theme.destructive }]}>{error}</Text> : null}
 
           {ANDROID_EXPO_GO ? (
-            <Text style={[styles.note, { color: theme.muted, borderColor: theme.border }]}>
-              Sign-in can't return to Expo Go on Android. Use a development build: eas build --profile
-              development --platform android
+            <Text style={[styles.note, { color: theme.mutedForeground, borderColor: theme.border }]}>
+              {"Sign-in can't return to Expo Go on Android. Use a development build: eas build --profile development --platform android"}
             </Text>
           ) : null}
         </View>

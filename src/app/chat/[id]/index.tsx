@@ -1,4 +1,4 @@
-import { Redirect, Stack, useLocalSearchParams } from "expo-router"
+import { Redirect, Stack, router, useLocalSearchParams } from "expo-router"
 import { useRef, useState } from "react"
 import {
   ActivityIndicator,
@@ -14,6 +14,7 @@ import {
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { MessageView } from "@/components/MessageView"
+import { IconButton } from "@/components/ui"
 import { useChat, useSendMessage, useStopAgent } from "@/hooks/queries"
 import { useAgentStream } from "@/hooks/useAgentStream"
 import { useApi, useAuth } from "@/lib/auth"
@@ -50,7 +51,7 @@ function ChatScreen() {
   if (!chat) {
     return (
       <View style={styles.center}>
-        <Text style={{ color: theme.danger }}>{error?.message ?? "Chat not found"}</Text>
+        <Text style={{ color: theme.destructive }}>{error?.message ?? "Chat not found"}</Text>
       </View>
     )
   }
@@ -70,13 +71,26 @@ function ChatScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: chat.displayName || chat.branch || "Chat" }} />
+      <Stack.Screen
+        options={{
+          title: chat.displayName || chat.branch || "Chat",
+          headerRight: chat.sandboxId
+            ? () => (
+                <IconButton
+                  icon="git-pull-request"
+                  label="Changes"
+                  onPress={() => router.push({ pathname: "/chat/[id]/changes", params: { id } })}
+                />
+              )
+            : undefined,
+        }}
+      />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 0}
       >
-        <Text numberOfLines={1} style={[styles.meta, { color: theme.muted, borderColor: theme.border }]}>
+        <Text numberOfLines={1} style={[styles.meta, { color: theme.mutedForeground, borderColor: theme.border }]}>
           {chat.repo}
           {chat.branch ? ` · ${chat.branch}` : ""} · {chat.agent}
           {chat.model ? ` / ${chat.model}` : ""}
@@ -89,18 +103,18 @@ function ChatScreen() {
           contentContainerStyle={styles.list}
           renderItem={({ item }) => <MessageView message={item} running={running && item.id === activeId} />}
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
-          ListEmptyComponent={<Text style={[styles.empty, { color: theme.muted }]}>No messages yet.</Text>}
+          ListEmptyComponent={<Text style={[styles.empty, { color: theme.mutedForeground }]}>No messages yet.</Text>}
         />
 
         {running || stream.error ? (
           <View style={[styles.status, { borderColor: theme.border }]}>
             {running ? <ActivityIndicator size="small" /> : null}
-            <Text style={[styles.statusText, { color: stream.error ? theme.danger : theme.muted }]} numberOfLines={2}>
+            <Text style={[styles.statusText, { color: stream.error ? theme.destructive : theme.mutedForeground }]} numberOfLines={2}>
               {stream.error ?? (stream.phase ? phaseLabel(stream.phase) : "Agent is working…")}
             </Text>
             {running ? (
               <Pressable onPress={() => stop.mutate()} disabled={stop.isPending} hitSlop={8}>
-                <Text style={{ color: theme.danger, fontWeight: "600" }}>{stop.isPending ? "Stopping…" : "Stop"}</Text>
+                <Text style={{ color: theme.destructive, fontWeight: "600" }}>{stop.isPending ? "Stopping…" : "Stop"}</Text>
               </Pressable>
             ) : null}
           </View>
@@ -111,20 +125,20 @@ function ChatScreen() {
             value={draft}
             onChangeText={setDraft}
             placeholder={running ? "Agent is busy…" : "Ask the agent…"}
-            placeholderTextColor={theme.muted}
+            placeholderTextColor={theme.mutedForeground}
             editable={!running}
             multiline
-            style={[styles.input, { color: theme.text, backgroundColor: theme.surface }]}
+            style={[styles.input, { color: theme.foreground, backgroundColor: theme.muted }]}
           />
           <Pressable
             onPress={onSend}
             disabled={running || send.isPending || !draft.trim()}
             style={[
               styles.send,
-              { backgroundColor: theme.accent, opacity: running || send.isPending || !draft.trim() ? 0.4 : 1 },
+              { backgroundColor: theme.primary, opacity: running || send.isPending || !draft.trim() ? 0.4 : 1 },
             ]}
           >
-            <Text style={{ color: theme.accentText, fontWeight: "700" }}>Send</Text>
+            <Text style={{ color: theme.primaryForeground, fontWeight: "700" }}>Send</Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>

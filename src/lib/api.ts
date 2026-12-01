@@ -1,8 +1,18 @@
 import type {
+  ChangesResponse,
   ChatDetail,
   ChatSummary,
+  CreateChatBody,
+  CreditTransaction,
+  GitHubRepo,
+  PullRequest,
+  ScheduledJob,
+  ScheduledJobRun,
   SendMessagePayload,
   SendMessageResponse,
+  SessionUser,
+  SettingsResponse,
+  UserSettings,
 } from "./types"
 
 // The server authenticates with a NextAuth JWT session cookie. We get that
@@ -90,7 +100,94 @@ export class ApiClient {
       body: JSON.stringify(body),
     })
   }
+  // --- New chat ---
+
+  createChat(body: CreateChatBody): Promise<ChatSummary> {
+    return this.request("/api/chats", { method: "POST", body: JSON.stringify(body) })
+  }
+
+  /** 100 repos per page, most recently updated first. */
+  listRepos(page: number): Promise<{ repos: GitHubRepo[]; page: number; hasMore: boolean }> {
+    return this.request(`/api/github/repos?page=${page}`)
+  }
+
+  listBranches(owner: string, repo: string): Promise<{ branches: { name: string; protected?: boolean }[] }> {
+    const q = `owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repo)}`
+    return this.request(`/api/github/branches?${q}`)
+  }
+
+  // --- Account ---
+
+  getSettings(): Promise<SettingsResponse> {
+    return this.request("/api/user/settings")
+  }
+
+  updateSettings(settings: Partial<UserSettings>): Promise<SettingsResponse> {
+    return this.request("/api/user/settings", { method: "PATCH", body: JSON.stringify({ settings }) })
+  }
+
+  getCredits(): Promise<{ balanceUsd: number; transactions: CreditTransaction[] }> {
+    return this.request("/api/user/credits")
+  }
+
+  async getSessionUser(): Promise<SessionUser | null> {
+    const session = await this.request<{ user?: SessionUser } | null>("/api/auth/session")
+    return session?.user ?? null
+  }
+
+  // --- Scheduled jobs ---
+
+  async listJobs(): Promise<ScheduledJob[]> {
+    const { jobs } = await this.request<{ jobs: ScheduledJob[] }>("/api/scheduled-jobs")
+    return jobs
+  }
+
+  getJob(id: string): Promise<ScheduledJob> {
+    return this.request(`/api/scheduled-jobs/${encodeURIComponent(id)}`)
+  }
+
+  updateJob(id: string, patch: Partial<Pick<ScheduledJob, "enabled" | "name" | "prompt">>): Promise<ScheduledJob> {
+    return this.request(`/api/scheduled-jobs/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(patch),
+    })
+  }
+
+  /** Queues a run; the server's cron starts it shortly after. */
+  runJob(id: string): Promise<{ id: string; status: "pending"; startedAt: number }> {
+    return this.request(`/api/scheduled-jobs/${encodeURIComponent(id)}/run`, { method: "POST" })
+  }
+
+  async listJobRuns(id: string, limit = 30): Promise<ScheduledJobRun[]> {
+    const { runs } = await this.request<{ runs: ScheduledJobRun[] }>(
+      `/api/scheduled-jobs/${encodeURIComponent(id)}/runs?limit=${limit}`
+    )
+    return runs
+  }
+
+  // --- Changes ---
+
+  /** 409 SANDBOX_STOPPED when the sandbox is asleep, unless autoStart is set. */
+  listChanges(sandboxId: string, autoStart = false): Promise<ChangesResponse> {
+    return this.request("/api/sandbox/files", {
+      method: "POST",
+      body: JSON.stringify({ sandboxId, action: "list-changes", ...(autoStart ? { autoStart: true } : {}) }),
+    })
+  }
+
+  /** The server writes the title (and body) with an LLM, so this takes a few seconds. */
+  createPullRequest(body: {
+    owner: string
+    repo: string
+    head: string
+    base: string
+    chatId?: string
+    descriptionType?: UserSettings["defaultPrDescriptionType"]
+  }): Promise<PullRequest> {
+    return this.request("/api/github/pr", { method: "POST", body: JSON.stringify(body) })
+  }
 }
+
 
 function safeJson(text: string): unknown {
   try {
