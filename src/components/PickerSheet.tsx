@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react"
 import { ActivityIndicator, FlatList, Modal, Pressable, View } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
+import { SafeAreaView } from "@/components/safe-area"
 import { Glyph } from "@/components/icons"
 import { Input } from "@/components/rn/input"
-import { Text } from "@/components/ui"
+import { Text } from "@/components/rn/text"
 import { cn } from "@/lib/utils"
 
 export interface PickerItem {
@@ -127,3 +127,6 @@ export function PickerSheet({
     </Modal>
   )
 }
+
+
+

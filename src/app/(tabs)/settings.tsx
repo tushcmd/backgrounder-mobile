@@ -1,8 +1,8 @@
 import Constants from "expo-constants"
 import { useState } from "react"
 import { Alert, RefreshControl, ScrollView, View } from "react-native"
+import { Group, Row, SectionTitle, Text } from "@/components/ui"
 import { PickerSheet, type PickerItem } from "@/components/PickerSheet"
-import { Card, Muted, Row, SectionTitle, Text } from "@/components/ui"
 import { useCredits, useSessionUser, useSettings, useUpdateSettings } from "@/hooks/queries"
 import { useAuth } from "@/lib/auth"
 import type { UserSettings } from "@/lib/types"
@@ -79,19 +79,19 @@ export default function SettingsTab() {
       }
     >
       <SectionTitle>Account</SectionTitle>
-      <Card>
+      <Group>
         <Row label="Signed in as" value={user.data?.name ?? user.data?.email ?? "…"} icon="user" />
         <Row label="Server" value={serverUrl.replace(/^https?:\/\//, "")} icon="server" last />
-      </Card>
+      </Group>
 
       {settings.data?.creditsMode !== "none" ? (
         <>
           <SectionTitle>Credits</SectionTitle>
-          <Card className="gap-1 p-4">
+          <Group className="gap-1 p-4">
             <Text className={cn("text-[32px] font-bold tabular-nums", (balance ?? 0) < 0 && "text-destructive")}>
               {balance == null ? "…" : formatUsd(balance)}
             </Text>
-            <Muted>Shared balance for free agent usage</Muted>
+            <Text className="text-[13px] text-muted-foreground">Shared balance for free agent usage</Text>
             {credits.data?.transactions.slice(0, 5).map((tx) => (
               <View key={tx.id} className="mt-2.5 flex-row items-center gap-3 border-t border-border pt-2.5">
                 <Text numberOfLines={1} className="flex-1 text-sm">
@@ -103,12 +103,12 @@ export default function SettingsTab() {
                 </Text>
               </View>
             ))}
-          </Card>
+          </Group>
         </>
       ) : null}
 
       <SectionTitle>New chats</SectionTitle>
-      <Card>
+      <Group>
         <Row label="Default agent" value={agentLabels[agent]} icon="cpu" onPress={() => setPicker("agent")} />
         <Row
           label="Default model"
@@ -123,15 +123,15 @@ export default function SettingsTab() {
           onPress={() => setPicker("pr")}
           last
         />
-      </Card>
-      <Muted className="mx-1 mt-2">API keys and agent credentials are managed on the web app.</Muted>
+      </Group>
+      <Text className="text-[13px] text-muted-foreground mx-1 mt-2">API keys and agent credentials are managed on the web app.</Text>
 
       <SectionTitle>Session</SectionTitle>
-      <Card>
+      <Group>
         <Row label="Sign out" icon="log-out" destructive onPress={confirmSignOut} last />
-      </Card>
+      </Group>
 
-      <Muted className="mt-8 text-center">Background Agents mobile {Constants.expoConfig?.version ?? ""}</Muted>
+      <Text className="text-[13px] text-muted-foreground mt-8 text-center">Background Agents mobile {Constants.expoConfig?.version ?? ""}</Text>
 
       <PickerSheet
         visible={picker === "agent"}

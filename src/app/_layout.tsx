@@ -7,7 +7,7 @@ import { StatusBar } from "expo-status-bar"
 import { useState } from "react"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { AuthProvider } from "@/lib/auth"
-import { useTheme } from "@/lib/theme"
+import { useCSSVariable } from "uniwind"
 
 export default function RootLayout() {
   const [queryClient] = useState(
@@ -16,7 +16,7 @@ export default function RootLayout() {
         defaultOptions: { queries: { retry: 1, staleTime: 5_000 } },
       })
   )
-  const theme = useTheme()
+  const [background, foreground] = useCSSVariable(["--color-background", "--color-foreground"]) as string[]
 
   return (
     <SafeAreaProvider>
@@ -25,10 +25,10 @@ export default function RootLayout() {
           <StatusBar style="auto" />
           <Stack
             screenOptions={{
-              headerStyle: { backgroundColor: theme.background },
-              headerTintColor: theme.foreground,
+              headerStyle: { backgroundColor: background },
+              headerTintColor: foreground,
               headerShadowVisible: false,
-              contentStyle: { backgroundColor: theme.background },
+              contentStyle: { backgroundColor: background },
             }}
           >
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

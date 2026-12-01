@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams } from "expo-router"
 import { useEffect, useState } from "react"
-import { ActivityIndicator, View } from "react-native"
+import { Centered } from "@/components/ui"
 import { useAuth } from "@/lib/auth"
 
 // background-agents://auth?token=…&state=… can arrive as a normal deep link
@@ -17,9 +17,7 @@ export default function AuthRedirect() {
 
   if (!done) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <ActivityIndicator />
-      </View>
+      <Centered />
     )
   }
   return <Redirect href="/" />

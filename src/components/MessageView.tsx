@@ -1,10 +1,10 @@
 import { memo, useState } from "react"
 import { Platform, Pressable, View } from "react-native"
 import Markdown from "react-native-markdown-display"
-import { Text } from "@/components/ui"
-import { useTheme } from "@/lib/theme"
+import { Text } from "@/components/rn/text"
+import { useCSSVariable } from "uniwind"
 import type { ContentBlock, Message, ToolCall } from "@/lib/types"
-import type { Theme } from "@/lib/theme"
+import { MONO, cn } from "@/lib/utils"
 
 /** Older messages may have only content + toolCalls; build blocks from those. */
 function blocksOf(message: Message): ContentBlock[] {
@@ -22,9 +22,9 @@ export const MessageView = memo(function MessageView({
   message: Message
   running: boolean
 }) {
-  // The markdown renderer takes its own style object, so it still reads colours
-  // from theme.ts; everything else here uses Uniwind classes.
-  const theme = useTheme()
+  // The markdown library takes a style object, so it gets its colours from the
+  // theme variables; everything else here uses Uniwind classes.
+  const colors = useCSSVariable(["--color-foreground", "--color-destructive", "--color-muted", "--color-border", "--color-primary"]) as string[]
 
   if (message.role === "user") {
     return (
@@ -41,7 +41,7 @@ export const MessageView = memo(function MessageView({
     <View className="gap-2">
       {blocks.map((block, i) =>
         block.type === "text" ? (
-          <Markdown key={i} style={markdownStyles(theme, !!message.isError)}>
+          <Markdown key={i} style={markdownStyles(colors, !!message.isError)}>
             {block.text}
           </Markdown>
         ) : (
@@ -74,7 +74,7 @@ function ToolCallRow({ call }: { call: ToolCall }) {
         {call.summary}
       </Text>
       {open && detail ? (
-        <Text selectable className="rounded-md bg-muted p-2 text-xs" style={{ fontFamily: MONO }}>
+        <Text selectable className={cn("rounded-md bg-muted p-2 text-xs", MONO)}>
           {detail.length > 4000 ? `${detail.slice(0, 4000)}\n…` : detail}
         </Text>
       ) : null}
@@ -82,16 +82,16 @@ function ToolCallRow({ call }: { call: ToolCall }) {
   )
 }
 
-function markdownStyles(theme: Theme, isError: boolean) {
+function markdownStyles([foreground, destructive, muted, border, primary]: string[], isError: boolean) {
+  const mono = Platform.select({ ios: "Menlo", default: "monospace" })
   return {
-    body: { color: isError ? theme.destructive : theme.foreground, fontSize: 15, lineHeight: 22 },
-    code_inline: { backgroundColor: theme.muted, color: theme.foreground, borderWidth: 0, borderRadius: 4, paddingHorizontal: 3, paddingVertical: 0, fontFamily: MONO },
-    fence: { backgroundColor: theme.muted, color: theme.foreground, borderColor: theme.border, borderRadius: 8, padding: 10, fontFamily: MONO },
-    code_block: { backgroundColor: theme.muted, color: theme.foreground, borderColor: theme.border, borderRadius: 8, padding: 10, fontFamily: MONO },
-    link: { color: theme.primary },
-    blockquote: { backgroundColor: theme.muted, borderColor: theme.border },
-    hr: { backgroundColor: theme.border },
+    body: { color: isError ? destructive : foreground, fontSize: 15, lineHeight: 22 },
+    code_inline: { backgroundColor: muted, color: foreground, borderWidth: 0, borderRadius: 4, paddingHorizontal: 3, paddingVertical: 0, fontFamily: mono },
+    fence: { backgroundColor: muted, color: foreground, borderColor: border, borderRadius: 8, padding: 10, fontFamily: mono },
+    code_block: { backgroundColor: muted, color: foreground, borderColor: border, borderRadius: 8, padding: 10, fontFamily: mono },
+    link: { color: primary },
+    blockquote: { backgroundColor: muted, borderColor: border },
+    hr: { backgroundColor: border },
   }
 }
 
-const MONO = Platform.select({ ios: "Menlo", android: "monospace", default: "monospace" })

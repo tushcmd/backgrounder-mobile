@@ -1,7 +1,7 @@
 import { router } from "expo-router"
 import { FlatList, Pressable, RefreshControl, View } from "react-native"
-import { Glyph } from "@/components/icons"
 import { Badge, Button, Centered, EmptyState, Text } from "@/components/ui"
+import { Glyph } from "@/components/icons"
 import { useChats } from "@/hooks/queries"
 import { timeAgo } from "@/lib/format"
 import type { ChatSummary } from "@/lib/types"
@@ -28,7 +28,7 @@ export default function ChatsTab() {
               icon={error ? "alert-circle" : "message-square"}
               title={error ? "Couldn't load chats" : "No chats yet"}
               body={error ? error.message : "Start an agent on one of your repos."}
-              action={!error ? <Button title="New chat" icon="plus" onPress={newChat} className="mt-3" /> : undefined}
+              action={!error ? <Button onPress={newChat} className="mt-3"><Glyph name="plus" className="size-4" /><Text>New chat</Text></Button> : undefined}
             />
           }
         />
@@ -50,8 +50,8 @@ function ChatRow({ chat }: { chat: ChatSummary }) {
         <Text numberOfLines={1} className="flex-1 text-base font-semibold">
           {chat.displayName || chat.branch || "New chat"}
         </Text>
-        {running ? <Badge label="Running" variant="default" /> : null}
-        {!running && chat.status === "error" ? <Badge label="Error" variant="destructive" /> : null}
+        {running ? <Badge><Text>Running</Text></Badge> : null}
+        {!running && chat.status === "error" ? <Badge variant="destructive"><Text>Error</Text></Badge> : null}
       </View>
       <Text numberOfLines={1} className="text-sm text-muted-foreground">
         {repo} · {chat.agent} · {timeAgo(chat.lastActiveAt)}

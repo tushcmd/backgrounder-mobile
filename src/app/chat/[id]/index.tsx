@@ -1,10 +1,11 @@
 import { Redirect, Stack, router, useLocalSearchParams } from "expo-router"
-import { useRef, useState } from "react"
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, View } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { useEffect, useRef, useState } from "react"
+import { ActivityIndicator, Alert, FlatList, Keyboard, KeyboardAvoidingView, Platform, Pressable, View } from "react-native"
+import { SafeAreaView } from "@/components/safe-area"
 import { MessageView } from "@/components/MessageView"
 import { Input } from "@/components/rn/input"
-import { IconButton, Text } from "@/components/ui"
+import { IconButton } from "@/components/icons"
+import { Text } from "@/components/rn/text"
 import { useChat, useSendMessage, useStopAgent } from "@/hooks/queries"
 import { useAgentStream } from "@/hooks/useAgentStream"
 import { useApi, useAuth } from "@/lib/auth"
@@ -21,7 +22,6 @@ export default function ChatRoute() {
 function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const api = useApi()
-  const insets = useSafeAreaInsets()
   const { data: chat, isLoading, error } = useChat(id)
   const activeId = chat?.activeAssistantMessageId ?? null
   const stream = useAgentStream(api, id, activeId)
@@ -29,6 +29,18 @@ function ChatScreen() {
   const stop = useStopAgent(id)
   const [draft, setDraft] = useState("")
   const listRef = useRef<FlatList>(null)
+  // Follow new content only while the reader is at the bottom, so scrolling up
+  // to read isn't undone by streaming output.
+  const stickToBottom = useRef(true)
+  const scrollToEnd = (animated = false) => listRef.current?.scrollToEnd({ animated })
+
+  // The keyboard shrinks the list; keep the latest message in view.
+  useEffect(() => {
+    const sub = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow", () => {
+      if (stickToBottom.current) setTimeout(() => scrollToEnd(true), 50)
+    })
+    return () => sub.remove()
+  }, [])
 
   if (isLoading) {
     return (
@@ -76,7 +88,8 @@ function ChatScreen() {
       />
       <KeyboardAvoidingView
         className="flex-1"
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
+        // Edge-to-edge Android no longer resizes the window for the keyboard, so pad on both platforms.
         keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 0}
       >
         <Text numberOfLines={1} className="border-b border-border px-4 py-2 text-xs text-muted-foreground">
@@ -91,7 +104,12 @@ function ChatScreen() {
           keyExtractor={(m) => m.id}
           contentContainerClassName="gap-4 p-4"
           renderItem={({ item }) => <MessageView message={item} running={running && item.id === activeId} />}
-          onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
+          onContentSizeChange={() => stickToBottom.current && scrollToEnd()}
+          onScroll={(e) => {
+            const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent
+            stickToBottom.current = contentSize.height - (contentOffset.y + layoutMeasurement.height) < 120
+          }}
+          scrollEventThrottle={100}
           ListEmptyComponent={<Text className="mt-8 text-center text-muted-foreground">No messages yet.</Text>}
         />
 
@@ -109,10 +127,8 @@ function ChatScreen() {
           </View>
         ) : null}
 
-        <View
-          className="flex-row items-end gap-2 border-t border-border px-3 pt-2"
-          style={{ paddingBottom: Math.max(insets.bottom, 8) }}
-        >
+        <SafeAreaView edges={["bottom"]} className="border-t border-border bg-background">
+          <View className="flex-row items-end gap-2 px-3 py-2">
           <Input
             value={draft}
             onChangeText={setDraft}
@@ -131,7 +147,9 @@ function ChatScreen() {
           >
             <Text className="font-bold text-primary-foreground">Send</Text>
           </Pressable>
-        </View>
+          </View>
+        </SafeAreaView>
+        
       </KeyboardAvoidingView>
     </>
   )

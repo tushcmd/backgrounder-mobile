@@ -1,8 +1,8 @@
 import { Stack, router, useLocalSearchParams } from "expo-router"
-import { Alert, Linking, Pressable, RefreshControl, ScrollView, View } from "react-native"
+import { ActivityIndicator, Alert, Linking, Pressable, RefreshControl, ScrollView, View } from "react-native"
+import { Button, Centered, Group, Row, RunStatusBadge, SectionTitle, Text } from "@/components/ui"
 import { Glyph } from "@/components/icons"
 import { Switch } from "@/components/rn/switch"
-import { Button, Card, Centered, Muted, Row, RunStatusBadge, SectionTitle, Text } from "@/components/ui"
 import { useJob, useJobRuns, useRunJob, useToggleJob } from "@/hooks/queries"
 import { durationLabel, scheduleLabel, timeAgo } from "@/lib/format"
 import type { ScheduledJobRun } from "@/lib/types"
@@ -51,7 +51,16 @@ export default function JobScreen() {
         }
       >
         <View className="flex-row items-stretch gap-3">
-          <Button title={active ? "Running…" : "Run now"} icon="play" onPress={runNow} loading={run.isPending} disabled={active} className="flex-1" />
+          <Button onPress={runNow} disabled={active || run.isPending} className="flex-1">
+            {run.isPending ? (
+              <ActivityIndicator colorClassName="accent-primary-foreground" />
+            ) : (
+              <>
+                <Glyph name="play" className="size-4" />
+                <Text>{active ? "Running…" : "Run now"}</Text>
+              </>
+            )}
+          </Button>
           <View className="flex-row items-center gap-2 rounded-lg border border-border pl-3 pr-1.5">
             <Text>Enabled</Text>
             <Switch checked={j.enabled} onCheckedChange={(enabled) => toggle.mutate({ id, enabled })} />
@@ -59,20 +68,20 @@ export default function JobScreen() {
         </View>
 
         {j.consecutiveFailures > 0 ? (
-          <Muted className="mt-3 text-destructive">
+          <Text className="text-[13px] text-muted-foreground mt-3 text-destructive">
             {j.consecutiveFailures} failed run{j.consecutiveFailures === 1 ? "" : "s"} in a row
-          </Muted>
+          </Text>
         ) : null}
 
         <SectionTitle>Prompt</SectionTitle>
-        <Card className="p-3.5">
+        <Group className="p-3.5">
           <Text selectable className="text-[15px] leading-[22px]">
             {j.prompt}
           </Text>
-        </Card>
+        </Group>
 
         <SectionTitle>Details</SectionTitle>
-        <Card>
+        <Group>
           <Row label="Repository" value={j.repo === NEW_REPOSITORY ? "New repository" : `${j.repo} @ ${j.baseBranch}`} icon="git-branch" />
           <Row label="Agent" value={`${isAgent(j.agent) ? agentLabels[j.agent] : j.agent} · ${modelLabel(j.agent, j.model)}`} icon="cpu" />
           <Row label="Trigger" value={scheduleLabel(j)} icon={j.triggerType === "incoming" ? "zap" : "repeat"} />
@@ -80,16 +89,16 @@ export default function JobScreen() {
             <Row label="Next run" value={new Date(j.nextRunAt).toLocaleString()} icon="calendar" />
           ) : null}
           <Row label="Open a PR" value={j.autoPR ? "Yes" : "No"} icon="git-pull-request" last />
-        </Card>
+        </Group>
 
         <SectionTitle>Runs</SectionTitle>
-        <Card>
+        <Group>
           {runs.data?.length ? (
             runs.data.map((r, i) => <RunRow key={r.id} run={r} last={i === runs.data!.length - 1} />)
           ) : (
-            <Muted className="p-3.5">{runs.isLoading ? "Loading…" : "No runs yet."}</Muted>
+            <Text className="text-[13px] text-muted-foreground p-3.5">{runs.isLoading ? "Loading…" : "No runs yet."}</Text>
           )}
-        </Card>
+        </Group>
       </ScrollView>
     </>
   )
@@ -106,7 +115,7 @@ function RunRow({ run, last }: { run: ScheduledJobRun; last: boolean }) {
         <View className="flex-row items-center gap-2">
           <RunStatusBadge status={run.status} />
           <Text className="text-sm">{timeAgo(run.startedAt)}</Text>
-          {run.completedAt ? <Muted>· {durationLabel(run.completedAt - run.startedAt)}</Muted> : null}
+          {run.completedAt ? <Text className="text-[13px] text-muted-foreground">· {durationLabel(run.completedAt - run.startedAt)}</Text> : null}
         </View>
         {run.error ? (
           <Text numberOfLines={2} className="mt-1 text-sm text-destructive">

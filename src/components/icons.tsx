@@ -36,7 +36,9 @@ import {
   X,
   Zap,
 } from "lucide-react-native"
+import { Pressable } from "react-native"
 import { Icon } from "@/components/rn/icon"
+import { cn } from "@/lib/utils"
 
 export const ICONS = {
   "alert-circle": CircleAlert,
@@ -91,4 +93,22 @@ export function Glyph({
   size?: number
 }) {
   return <Icon as={ICONS[name]} className={className} color={color} size={size} />
+}
+
+export function IconButton({
+  icon,
+  onPress,
+  label,
+  className,
+}: {
+  icon: IconName
+  onPress: () => void
+  label: string
+  className?: string
+}) {
+  return (
+    <Pressable onPress={onPress} hitSlop={10} accessibilityLabel={label} className="active:opacity-60">
+      <Glyph name={icon} className={cn("size-[22px] text-foreground", className)} />
+    </Pressable>
+  )
 }

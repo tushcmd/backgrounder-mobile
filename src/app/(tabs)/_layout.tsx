@@ -1,13 +1,19 @@
 import { Redirect, Tabs, router } from "expo-router"
 import { View } from "react-native"
-import { Glyph } from "@/components/icons"
 import { Centered, IconButton } from "@/components/ui"
+import { Glyph } from "@/components/icons"
 import { useAuth } from "@/lib/auth"
-import { useTheme } from "@/lib/theme"
+import { useCSSVariable } from "uniwind"
 
 export default function TabsLayout() {
   const { state } = useAuth()
-  const theme = useTheme()
+  const [background, foreground, primary, mutedForeground, border] = useCSSVariable([
+    "--color-background",
+    "--color-foreground",
+    "--color-primary",
+    "--color-muted-foreground",
+    "--color-border",
+  ]) as string[]
 
   if (state.status === "loading") return <Centered />
   if (state.status === "signedOut") return <Redirect href="/sign-in" />
@@ -15,13 +21,13 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: theme.background },
-        headerTintColor: theme.foreground,
+        headerStyle: { backgroundColor: background },
+        headerTintColor: foreground,
         headerShadowVisible: false,
-        tabBarActiveTintColor: theme.primary,
-        tabBarInactiveTintColor: theme.mutedForeground,
-        tabBarStyle: { backgroundColor: theme.background, borderTopColor: theme.border },
-        sceneStyle: { backgroundColor: theme.background },
+        tabBarActiveTintColor: primary,
+        tabBarInactiveTintColor: mutedForeground,
+        tabBarStyle: { backgroundColor: background, borderTopColor: border },
+        sceneStyle: { backgroundColor: background },
       }}
     >
       <Tabs.Screen
@@ -29,7 +35,7 @@ export default function TabsLayout() {
         options={{
           title: "Chats",
           headerRight: () => (
-            <View style={{ paddingHorizontal: 16 }}>
+            <View className="px-4">
               <IconButton icon="plus" label="New chat" className="text-primary" onPress={() => router.push("/new-chat")} />
             </View>
           ),

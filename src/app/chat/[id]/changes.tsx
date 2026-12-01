@@ -1,15 +1,14 @@
 import { useLocalSearchParams } from "expo-router"
 import { memo, useState } from "react"
-import { Alert, FlatList, Linking, Platform, Pressable, RefreshControl, View } from "react-native"
+import { ActivityIndicator, Alert, FlatList, Linking, Pressable, RefreshControl, View } from "react-native"
+import { Badge, Button, Centered, EmptyState, Text } from "@/components/ui"
 import { Glyph } from "@/components/icons"
-import { Badge, Button, Centered, EmptyState, Muted, Text } from "@/components/ui"
 import { useChanges, useChat, useCreatePullRequest, useSettings } from "@/hooks/queries"
 import { ApiError } from "@/lib/api"
 import type { ChangedFile } from "@/lib/types"
 import { NEW_REPOSITORY } from "@/lib/types"
-import { cn } from "@/lib/utils"
+import { MONO, cn } from "@/lib/utils"
 
-const MONO = Platform.select({ ios: "Menlo", android: "monospace", default: "monospace" })
 const MAX_DIFF_LINES = 400
 
 export default function ChangesScreen() {
@@ -62,7 +61,7 @@ export default function ChangesScreen() {
         icon="moon"
         title="The sandbox is asleep"
         body="Wake it to load the agent's changes. This takes a few seconds."
-        action={<Button title="Wake and load" icon="sunrise" onPress={() => setWake(true)} className="mt-3" />}
+        action={<Button onPress={() => setWake(true)} className="mt-3"><Glyph name="sunrise" className="size-4" /><Text>Wake and load</Text></Button>}
       />
     )
   }
@@ -73,7 +72,7 @@ export default function ChangesScreen() {
         icon="alert-circle"
         title="Couldn't load changes"
         body={changes.error.message}
-        action={<Button title="Try again" variant="outline" onPress={() => void changes.refetch()} className="mt-3" />}
+        action={<Button variant="outline" onPress={() => void changes.refetch()} className="mt-3"><Text>Try again</Text></Button>}
       />
     )
   }
@@ -93,19 +92,21 @@ export default function ChangesScreen() {
             <Text className="text-muted-foreground">  </Text>
             <Text className="text-destructive">−{deletions}</Text>
           </Text>
-          <Muted>
+          <Text className="text-[13px] text-muted-foreground">
             {c.branch ?? "No branch yet"} → {changes.data?.baseBranch ?? c.baseBranch}
-          </Muted>
-          {changes.data?.truncated ? <Muted>{"The diff is large, so it's cut short."}</Muted> : null}
-          <Button
-            title="Open pull request"
-            icon="git-pull-request"
-            onPress={openPr}
-            loading={pr.isPending}
-            disabled={!canOpenPr || !!c.activeAssistantMessageId}
-            className="mt-3"
-          />
-          {c.activeAssistantMessageId ? <Muted>Wait for the agent to finish first.</Muted> : null}
+          </Text>
+          {changes.data?.truncated ? <Text className="text-[13px] text-muted-foreground">{"The diff is large, so it's cut short."}</Text> : null}
+          <Button onPress={openPr} disabled={pr.isPending || !canOpenPr || !!c.activeAssistantMessageId} className="mt-3">
+            {pr.isPending ? (
+              <ActivityIndicator colorClassName="accent-primary-foreground" />
+            ) : (
+              <>
+                <Glyph name="git-pull-request" className="size-4" />
+                <Text>Open pull request</Text>
+              </>
+            )}
+          </Button>
+          {c.activeAssistantMessageId ? <Text className="text-[13px] text-muted-foreground">Wait for the agent to finish first.</Text> : null}
         </View>
       }
       renderItem={({ item }) => <FileRow file={item} />}
@@ -129,12 +130,12 @@ const FileRow = memo(function FileRow({ file }: { file: ChangedFile }) {
       <Pressable onPress={() => setOpen((o) => !o)} className="flex-row items-center gap-2 px-4 py-3">
         <Glyph name={open ? "chevron-down" : "chevron-right"} className="size-4 text-muted-foreground" />
         <View className="flex-1">
-          <Text numberOfLines={1} ellipsizeMode="head" className="text-sm" style={{ fontFamily: MONO }}>
+          <Text numberOfLines={1} ellipsizeMode="head" className={cn("text-sm", MONO)}>
             {file.path}
           </Text>
           <View className="mt-1.5 flex-row items-center gap-2">
-            <Badge label={STATUS_LABEL[file.status]} variant="outline" />
-            {file.uncommitted ? <Badge label="Uncommitted" variant="warning" /> : null}
+            <Badge variant="outline"><Text>{STATUS_LABEL[file.status]}</Text></Badge>
+            {file.uncommitted ? <Badge variant="outline"><Text className="text-warning">Uncommitted</Text></Badge> : null}
             <Text className="text-xs text-success">+{file.additions}</Text>
             <Text className="text-xs text-destructive">−{file.deletions}</Text>
           </View>
@@ -142,7 +143,7 @@ const FileRow = memo(function FileRow({ file }: { file: ChangedFile }) {
       </Pressable>
       {open ? (
         file.binary ? (
-          <Muted className="px-4 pb-3">Binary file</Muted>
+          <Text className="text-[13px] text-muted-foreground px-4 pb-3">Binary file</Text>
         ) : (
           <View className="bg-muted py-1.5">
             {lines.map((line, i) => {
@@ -154,19 +155,19 @@ const FileRow = memo(function FileRow({ file }: { file: ChangedFile }) {
                   key={i}
                   selectable
                   className={cn(
+                    MONO,
                     "px-3 text-xs leading-[18px]",
                     hunk ? "text-muted-foreground" : "text-foreground",
                     add && "bg-diff-add",
                     del && "bg-diff-remove"
                   )}
-                  style={{ fontFamily: MONO }}
                 >
                   {line || " "}
                 </Text>
               )
             })}
             {file.lines.length > MAX_DIFF_LINES ? (
-              <Muted className="px-4 pb-3">{file.lines.length - MAX_DIFF_LINES} more lines…</Muted>
+              <Text className="text-[13px] text-muted-foreground px-4 pb-3">{file.lines.length - MAX_DIFF_LINES} more lines…</Text>
             ) : null}
           </View>
         )

@@ -1,12 +1,13 @@
 import Constants, { ExecutionEnvironment } from "expo-constants"
 import { Redirect } from "expo-router"
 import { useState } from "react"
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, View } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
+import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, View } from "react-native"
+import { SafeAreaView } from "@/components/safe-area"
+import { Glyph } from "@/components/icons"
 import { Input } from "@/components/rn/input"
-import { Text } from "@/components/ui"
+import { Button } from "@/components/rn/button"
+import { Text } from "@/components/rn/text"
 import { useAuth } from "@/lib/auth"
-import { cn } from "@/lib/utils"
 
 const DEFAULT_SERVER = process.env.EXPO_PUBLIC_SERVER_URL ?? ""
 
@@ -39,12 +40,16 @@ export default function SignIn() {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1 justify-center px-6">
-        <View className="gap-3">
-          <Text className="text-[28px] font-bold">Background Agents</Text>
-          <Text className="mb-4 text-[15px] text-muted-foreground">Check on your coding agents from your phone.</Text>
+      <KeyboardAvoidingView behavior="padding" className="flex-1 justify-center px-6">
+        <View className="items-center">
+          <Image source={require("../../assets/splash-icon.png")} className="size-28 dark:hidden" resizeMode="contain" />
+          <Image source={require("../../assets/splash-icon-dark.png")} className="hidden size-28 dark:flex" resizeMode="contain" />
+          <Text className="mt-2 text-2xl font-bold">Background Agents</Text>
+          <Text className="mt-1 text-center text-sm text-muted-foreground">Check on your coding agents from your phone.</Text>
+        </View>
 
-          <Text className="text-xs font-semibold text-muted-foreground">Server URL</Text>
+        <View className="mt-10 gap-2">
+          <Text className="text-sm font-medium">Server URL</Text>
           <Input
             value={serverUrl}
             onChangeText={setServerUrl}
@@ -52,29 +57,25 @@ export default function SignIn() {
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="url"
-            className="h-auto rounded-[10px] bg-muted px-3.5 py-3 text-base"
           />
-
-          <Pressable
-            onPress={onSignIn}
-            disabled={busy || !serverUrl.trim()}
-            className={cn("mt-2 items-center rounded-[10px] bg-primary py-3.5", (busy || !serverUrl.trim()) && "opacity-50")}
-          >
+          <Button onPress={onSignIn} disabled={busy || !serverUrl.trim()} className="mt-3">
             {busy ? (
               <ActivityIndicator colorClassName="accent-primary-foreground" />
             ) : (
-              <Text className="text-base font-semibold text-primary-foreground">Sign in with GitHub</Text>
+              <>
+                <Glyph name="log-in" className="size-4" />
+                <Text>Sign in with GitHub</Text>
+              </>
             )}
-          </Pressable>
-
+          </Button>
           {error ? <Text className="text-sm text-destructive">{error}</Text> : null}
-
-          {ANDROID_EXPO_GO ? (
-            <Text className="mt-2 rounded-[10px] border border-border p-3 text-sm text-muted-foreground">
-              {"Sign-in can't return to Expo Go on Android. Use a development build: eas build --profile development --platform android"}
-            </Text>
-          ) : null}
         </View>
+
+        {ANDROID_EXPO_GO ? (
+          <Text className="mt-6 rounded-lg border border-border p-3 text-sm text-muted-foreground">
+            {"Sign-in can't return to Expo Go on Android. Use a development build: eas build --profile development --platform android"}
+          </Text>
+        ) : null}
       </KeyboardAvoidingView>
     </SafeAreaView>
   )

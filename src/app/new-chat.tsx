@@ -1,9 +1,10 @@
 import { router } from "expo-router"
 import { useMemo, useState } from "react"
-import { Alert, KeyboardAvoidingView, Platform, ScrollView } from "react-native"
+import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView } from "react-native"
+import { Button, Group, Row, SectionTitle, Text } from "@/components/ui"
+import { Glyph } from "@/components/icons"
 import { PickerSheet, type PickerItem } from "@/components/PickerSheet"
 import { Textarea } from "@/components/rn/textarea"
-import { Button, Card, Muted, Row, SectionTitle } from "@/components/ui"
 import { useBranches, useCreateChat, useRepos, useSettings } from "@/hooks/queries"
 import { NEW_REPOSITORY } from "@/lib/types"
 import {
@@ -97,10 +98,10 @@ export default function NewChatScreen() {
   }
 
   return (
-    <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView className="flex-1" behavior="padding">
       <ScrollView contentContainerClassName="p-4 pb-12" keyboardShouldPersistTaps="handled">
         <SectionTitle>Where</SectionTitle>
-        <Card>
+        <Group>
           <Row
             label="Repository"
             value={repo === NEW_REPOSITORY ? "New repository" : repo ?? "Choose…"}
@@ -114,10 +115,10 @@ export default function NewChatScreen() {
             onPress={repo && repo !== NEW_REPOSITORY ? () => setPicker("branch") : undefined}
             last
           />
-        </Card>
+        </Group>
 
         <SectionTitle>Agent</SectionTitle>
-        <Card>
+        <Group>
           <Row label="Agent" value={agent ? agentLabels[agent] : "…"} icon="cpu" onPress={() => setPicker("agent")} />
           <Row
             label="Model"
@@ -126,7 +127,7 @@ export default function NewChatScreen() {
             onPress={agent ? () => setPicker("model") : undefined}
             last
           />
-        </Card>
+        </Group>
 
         <SectionTitle>Task</SectionTitle>
         <Textarea
@@ -135,9 +136,18 @@ export default function NewChatScreen() {
           placeholder="What should the agent do?"
           className="h-auto min-h-[140px] rounded-lg bg-card p-3.5 text-[15px] leading-[22px]"
         />
-        <Muted className="mx-1 mt-2">The agent works on a new branch in its own sandbox.</Muted>
+        <Text className="text-[13px] text-muted-foreground mx-1 mt-2">The agent works on a new branch in its own sandbox.</Text>
 
-        <Button title="Start agent" icon="play" onPress={start} disabled={!canStart} loading={create.isPending} className="mt-6" />
+        <Button onPress={start} disabled={!canStart} className="mt-6">
+          {create.isPending ? (
+            <ActivityIndicator colorClassName="accent-primary-foreground" />
+          ) : (
+            <>
+              <Glyph name="play" className="size-4" />
+              <Text>Start agent</Text>
+            </>
+          )}
+        </Button>
       </ScrollView>
 
       <PickerSheet
