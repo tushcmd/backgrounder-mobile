@@ -1,6 +1,6 @@
-import { Feather } from "@expo/vector-icons"
 import { Redirect, Tabs, router } from "expo-router"
 import { View } from "react-native"
+import { Glyph } from "@/components/icons"
 import { Centered, IconButton } from "@/components/ui"
 import { useAuth } from "@/lib/auth"
 import { useTheme } from "@/lib/theme"
@@ -30,24 +30,24 @@ export default function TabsLayout() {
           title: "Chats",
           headerRight: () => (
             <View style={{ paddingHorizontal: 16 }}>
-              <IconButton icon="plus" label="New chat" color={theme.primary} onPress={() => router.push("/new-chat")} />
+              <IconButton icon="plus" label="New chat" className="text-primary" onPress={() => router.push("/new-chat")} />
             </View>
           ),
-          tabBarIcon: ({ color, size }) => <Feather name="message-square" color={color as string} size={size} />,
+          tabBarIcon: ({ color, size }) => <Glyph name="message-square" color={color as string} size={size} />,
         }}
       />
       <Tabs.Screen
         name="jobs"
         options={{
           title: "Jobs",
-          tabBarIcon: ({ color, size }) => <Feather name="clock" color={color as string} size={size} />,
+          tabBarIcon: ({ color, size }) => <Glyph name="clock" color={color as string} size={size} />,
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: "Settings",
-          tabBarIcon: ({ color, size }) => <Feather name="settings" color={color as string} size={size} />,
+          tabBarIcon: ({ color, size }) => <Glyph name="settings" color={color as string} size={size} />,
         }}
       />
     </Tabs>

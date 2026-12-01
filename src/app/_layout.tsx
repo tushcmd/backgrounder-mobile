@@ -1,3 +1,6 @@
+import "../global.css"
+
+import { PortalHost } from "@rn-primitives/portal"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { Stack } from "expo-router"
 import { StatusBar } from "expo-status-bar"
@@ -36,6 +39,7 @@ export default function RootLayout() {
             <Stack.Screen name="job/[id]" options={{ title: "Job" }} />
             <Stack.Screen name="new-chat" options={{ title: "New chat", presentation: "modal" }} />
           </Stack>
+          <PortalHost />
         </AuthProvider>
       </QueryClientProvider>
     </SafeAreaProvider>
