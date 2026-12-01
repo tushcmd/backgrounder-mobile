@@ -1,6 +1,6 @@
-import { Feather } from "@expo/vector-icons"
 import { Stack, router, useLocalSearchParams } from "expo-router"
 import { Alert, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from "react-native"
+import { Glyph } from "@/components/icons"
 import { Button, Card, Centered, Muted, Row, RunStatusBadge, SectionTitle } from "@/components/ui"
 import { useJob, useJobRuns, useRunJob, useToggleJob } from "@/hooks/queries"
 import { durationLabel, scheduleLabel, timeAgo } from "@/lib/format"
@@ -121,12 +121,12 @@ function RunRow({ run, last }: { run: ScheduledJobRun; last: boolean }) {
         ) : null}
         {run.prUrl ? (
           <Pressable onPress={() => void Linking.openURL(run.prUrl!)} hitSlop={6} style={styles.pr}>
-            <Feather name="git-pull-request" size={13} color={theme.primary} />
+            <Glyph name="git-pull-request" className="size-[13px] text-primary" />
             <Text style={{ color: theme.primary, fontSize: 13 }}>PR #{run.prNumber}</Text>
           </Pressable>
         ) : null}
       </View>
-      {run.chatId ? <Feather name="chevron-right" size={18} color={theme.mutedForeground} /> : null}
+      {run.chatId ? <Glyph name="chevron-right" className="size-[18px] text-muted-foreground" /> : null}
     </Pressable>
   )
 }

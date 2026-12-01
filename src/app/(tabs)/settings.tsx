@@ -1,12 +1,12 @@
 import Constants from "expo-constants"
 import { useState } from "react"
-import { Alert, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native"
+import { Alert, RefreshControl, ScrollView, View } from "react-native"
 import { PickerSheet, type PickerItem } from "@/components/PickerSheet"
-import { Card, Muted, Row, SectionTitle } from "@/components/ui"
+import { Card, Muted, Row, SectionTitle, Text } from "@/components/ui"
 import { useCredits, useSessionUser, useSettings, useUpdateSettings } from "@/hooks/queries"
 import { useAuth } from "@/lib/auth"
-import { useTheme } from "@/lib/theme"
 import type { UserSettings } from "@/lib/types"
+import { cn } from "@/lib/utils"
 import {
   ALL_AGENTS,
   agentIsReady,
@@ -26,7 +26,6 @@ const PR_DESCRIPTIONS: { key: UserSettings["defaultPrDescriptionType"]; label: s
 ]
 
 export default function SettingsTab() {
-  const theme = useTheme()
   const { state, signOut } = useAuth()
   const user = useSessionUser()
   const settings = useSettings()
@@ -66,11 +65,11 @@ export default function SettingsTab() {
 
   return (
     <ScrollView
-      contentContainerStyle={styles.content}
+      contentContainerClassName="p-4 pb-12"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
-          tintColor={theme.mutedForeground}
+          tintColorClassName="accent-muted-foreground"
           onRefresh={() => {
             void settings.refetch()
             void credits.refetch()
@@ -81,24 +80,24 @@ export default function SettingsTab() {
     >
       <SectionTitle>Account</SectionTitle>
       <Card>
-        <Row label="Signed in as" value={user.data?.name ?? user.data?.email ?? "…"} icon="github" />
+        <Row label="Signed in as" value={user.data?.name ?? user.data?.email ?? "…"} icon="user" />
         <Row label="Server" value={serverUrl.replace(/^https?:\/\//, "")} icon="server" last />
       </Card>
 
       {settings.data?.creditsMode !== "none" ? (
         <>
           <SectionTitle>Credits</SectionTitle>
-          <Card style={styles.creditsCard}>
-            <Text style={[styles.balance, { color: (balance ?? 0) < 0 ? theme.destructive : theme.foreground }]}>
+          <Card className="gap-1 p-4">
+            <Text className={cn("text-[32px] font-bold tabular-nums", (balance ?? 0) < 0 && "text-destructive")}>
               {balance == null ? "…" : formatUsd(balance)}
             </Text>
             <Muted>Shared balance for free agent usage</Muted>
             {credits.data?.transactions.slice(0, 5).map((tx) => (
-              <View key={tx.id} style={[styles.tx, { borderTopColor: theme.border }]}>
-                <Text numberOfLines={1} style={[styles.txLabel, { color: theme.foreground }]}>
+              <View key={tx.id} className="mt-2.5 flex-row items-center gap-3 border-t border-border pt-2.5">
+                <Text numberOfLines={1} className="flex-1 text-sm">
                   {tx.description ?? tx.type}
                 </Text>
-                <Text style={{ color: tx.amountUsd < 0 ? theme.mutedForeground : theme.primary, fontVariant: ["tabular-nums"] }}>
+                <Text className={cn("text-sm tabular-nums", tx.amountUsd < 0 ? "text-muted-foreground" : "text-primary")}>
                   {tx.amountUsd > 0 ? "+" : ""}
                   {formatUsd(tx.amountUsd)}
                 </Text>
@@ -125,14 +124,14 @@ export default function SettingsTab() {
           last
         />
       </Card>
-      <Muted style={styles.hint}>API keys and agent credentials are managed on the web app.</Muted>
+      <Muted className="mx-1 mt-2">API keys and agent credentials are managed on the web app.</Muted>
 
       <SectionTitle>Session</SectionTitle>
       <Card>
         <Row label="Sign out" icon="log-out" destructive onPress={confirmSignOut} last />
       </Card>
 
-      <Muted style={styles.version}>Background Agents mobile {Constants.expoConfig?.version ?? ""}</Muted>
+      <Muted className="mt-8 text-center">Background Agents mobile {Constants.expoConfig?.version ?? ""}</Muted>
 
       <PickerSheet
         visible={picker === "agent"}
@@ -170,20 +169,3 @@ function formatUsd(value: number): string {
   const sign = value < 0 ? "-" : ""
   return `${sign}$${Math.abs(value).toFixed(2)}`
 }
-
-const styles = StyleSheet.create({
-  content: { padding: 16, paddingBottom: 48 },
-  creditsCard: { padding: 16, gap: 4 },
-  balance: { fontSize: 32, fontWeight: "700", fontVariant: ["tabular-nums"] },
-  tx: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingTop: 10,
-    marginTop: 10,
-  },
-  txLabel: { flex: 1, fontSize: 14 },
-  hint: { marginTop: 8, marginHorizontal: 4 },
-  version: { textAlign: "center", marginTop: 32 },
-})

@@ -1,6 +1,6 @@
-import { Feather } from "@expo/vector-icons"
 import { router } from "expo-router"
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native"
+import { Glyph } from "@/components/icons"
 import { Badge, Button, Centered, EmptyState } from "@/components/ui"
 import { useChats } from "@/hooks/queries"
 import { timeAgo } from "@/lib/format"
@@ -49,7 +49,7 @@ function ChatRow({ chat }: { chat: ChatSummary }) {
       style={({ pressed }) => [styles.row, { backgroundColor: pressed ? theme.accent : theme.background }]}
     >
       <View style={styles.rowTop}>
-        {chat.pinned ? <Feather name="bookmark" size={14} color={theme.mutedForeground} /> : null}
+        {chat.pinned ? <Glyph name="bookmark" className="size-3.5 text-muted-foreground" /> : null}
         <Text numberOfLines={1} style={[styles.rowTitle, { color: theme.foreground }]}>
           {chat.displayName || chat.branch || "New chat"}
         </Text>
@@ -61,7 +61,7 @@ function ChatRow({ chat }: { chat: ChatSummary }) {
       </Text>
       {chat.scheduledJobRun ? (
         <View style={styles.jobLine}>
-          <Feather name="clock" size={12} color={theme.mutedForeground} />
+          <Glyph name="clock" className="size-3 text-muted-foreground" />
           <Text numberOfLines={1} style={[styles.rowMeta, { color: theme.mutedForeground }]}>
             {chat.scheduledJobRun.jobName}
           </Text>

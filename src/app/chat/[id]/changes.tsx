@@ -1,7 +1,7 @@
-import { Feather } from "@expo/vector-icons"
 import { useLocalSearchParams } from "expo-router"
 import { memo, useState } from "react"
 import { Alert, FlatList, Linking, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native"
+import { Glyph } from "@/components/icons"
 import { Badge, Button, Centered, EmptyState, Muted } from "@/components/ui"
 import { useChanges, useChat, useCreatePullRequest, useSettings } from "@/hooks/queries"
 import { ApiError } from "@/lib/api"
@@ -129,7 +129,7 @@ const FileRow = memo(function FileRow({ file }: { file: ChangedFile }) {
   return (
     <View style={[styles.file, { borderBottomColor: theme.border }]}>
       <Pressable onPress={() => setOpen((o) => !o)} style={styles.fileHeader}>
-        <Feather name={open ? "chevron-down" : "chevron-right"} size={16} color={theme.mutedForeground} />
+        <Glyph name={open ? "chevron-down" : "chevron-right"} className="size-4 text-muted-foreground" />
         <View style={styles.flex}>
           <Text numberOfLines={1} ellipsizeMode="head" style={[styles.path, { color: theme.foreground }]}>
             {file.path}

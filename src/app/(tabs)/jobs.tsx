@@ -1,6 +1,6 @@
-import { Feather } from "@expo/vector-icons"
 import { router } from "expo-router"
 import { FlatList, Pressable, RefreshControl, StyleSheet, Switch, Text, View } from "react-native"
+import { Glyph } from "@/components/icons"
 import { Centered, EmptyState, RunStatusBadge } from "@/components/ui"
 import { useJobs, useToggleJob } from "@/hooks/queries"
 import { scheduleLabel, timeAgo } from "@/lib/format"
@@ -54,7 +54,7 @@ function JobRow({ job }: { job: ScheduledJob }) {
           {repo} · {isAgent(job.agent) ? agentLabels[job.agent] : job.agent}
         </Text>
         <View style={styles.metaRow}>
-          <Feather name={job.triggerType === "incoming" ? "zap" : "repeat"} size={12} color={theme.mutedForeground} />
+          <Glyph name={job.triggerType === "incoming" ? "zap" : "repeat"} className="size-3 text-muted-foreground" />
           <Text numberOfLines={1} style={[styles.meta, { color: theme.mutedForeground }]}>
             {scheduleLabel(job)}
             {job.lastRun ? ` · last run ${timeAgo(job.lastRun.startedAt)}` : " · never run"}
