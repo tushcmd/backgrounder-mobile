@@ -16,7 +16,35 @@ It talks to an existing background-agents deployment (the Next.js `web` package)
 - **Jobs.** Scheduled and webhook jobs with their last run, an enable switch, and a detail page with **Run now**, the prompt and run history. Each run links to its chat and PR.
 - **Settings.** Account, credit balance and recent usage, default agent and model, PR description style, sign out. API keys are still managed on the web app.
 
-There are three tabs: Chats, Jobs and Settings. Icons are Feather from `@expo/vector-icons`. Colours come from the web app's shadcn tokens, converted to hex in `src/lib/theme.ts` with light and dark sets. No new native modules were added after the first development build, so an existing dev APK keeps working.
+There are three tabs: Chats, Jobs and Settings.
+
+## App icon and splash
+
+The source artwork is in `assets/source/` (the light and dark mask SVGs, plus a monochrome version with the eyes cut out for Android themed icons). The PNGs in `assets/` are rendered from them:
+
+| File | Used for |
+|---|---|
+| `icon.png` | default icon and iOS light icon (1024², white background) |
+| `icon-dark.png` | iOS dark-mode icon (transparent) |
+| `android-icon-foreground.png` | Android adaptive icon, on a white background, kept inside the safe zone |
+| `android-icon-monochrome.png` | Android 13+ themed icon |
+| `splash-icon.png` / `splash-icon-dark.png` | splash screen on `#fcfcfc` / `#070709` (the app's background colours) |
+| `favicon.png` | web |
+
+Icon and splash changes only show up in a new native build.
+
+## Styling
+
+- **[Uniwind](https://docs.uniwind.dev)** (Tailwind v4 for React Native) with `className` on React Native components.
+- **[React Native Reusables](https://reactnativereusables.com)** (shadcn for React Native) in `src/components/rn`, copied from its Uniwind registry. Add more with `npx @react-native-reusables/cli@latest add <name>`; `components.json` points it at that folder.
+- **Theme:** `src/global.css` holds the web app's shadcn tokens (oklch, copied from `packages/web/app/globals.css`) for light and dark, plus app-only `success`, `warning`, `diff-add` and `diff-remove`. It follows the system theme.
+- **Icons:** Lucide, like the web app, by name through `<Glyph name="…" />` in `src/components/icons.tsx`.
+- `src/components/ui.tsx` wraps the RNR pieces into the app's small kit (Button, Card, Row, Badge, EmptyState…).
+- `src/lib/theme.ts` keeps hex copies of the tokens for the few places that need a colour value rather than a class (navigation header and tab bar).
+
+The Settings screen is fully on classes; the other screens still have some `StyleSheet` layout and get converted one by one.
+
+Uniwind setup needed new native modules (`react-native-svg`, `react-native-reanimated`, `react-native-worklets`), so this version needs a **new development build**.
 
 ## Run it
 
@@ -55,7 +83,12 @@ src/
     job/[id].tsx       job detail, run now, run history
     sign-in.tsx
     auth.tsx           catches the sign-in deep link when it arrives as a link (Android)
-  components/          MessageView, PickerSheet, ui (Button, Card, Row, Badge…)
+  components/
+    rn/                React Native Reusables components (Uniwind)
+    icons.tsx          Lucide icons by name
+    ui.tsx             app kit built on rn/ (Button, Card, Row, Badge…)
+    MessageView.tsx, PickerSheet.tsx
+  global.css           Tailwind v4 + Uniwind + theme tokens
   hooks/
     queries.ts         TanStack Query: chats, jobs, settings, repos, changes, PRs
     useAgentStream.ts  follows the active turn, writes snapshots into the cache
