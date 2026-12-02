@@ -1,13 +1,14 @@
 import { Stack, router, useLocalSearchParams } from "expo-router"
-import { ActivityIndicator, Alert, Linking, Pressable, RefreshControl, ScrollView, View } from "react-native"
-import { Button, Centered, Group, Row, RunStatusBadge, SectionTitle, Text } from "@/components/ui"
+import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, View } from "react-native"
+import { Button, Centered, Group, Row, refreshControl, RunStatusBadge, SectionTitle, Text } from "@/components/ui"
 import { Glyph } from "@/components/icons"
 import { Switch } from "@/components/rn/switch"
 import { useJob, useJobRuns, useRunJob, useToggleJob } from "@/hooks/queries"
 import { durationLabel, scheduleLabel, timeAgo } from "@/lib/format"
 import type { ScheduledJobRun } from "@/lib/types"
 import { NEW_REPOSITORY } from "@/lib/types"
-import { cn } from "@/lib/utils"
+import { usePullRefresh } from "@/hooks/usePullRefresh"
+import { PAGE, cn } from "@/lib/utils"
 import { agentLabels, isAgent, modelLabel } from "@/lib/vendor/agents"
 
 export default function JobScreen() {
@@ -16,6 +17,7 @@ export default function JobScreen() {
   const runs = useJobRuns(id)
   const toggle = useToggleJob()
   const run = useRunJob()
+  const pull = usePullRefresh(() => Promise.all([job.refetch(), runs.refetch()]))
 
   if (job.isLoading) return <Centered />
   if (!job.data)
@@ -38,17 +40,8 @@ export default function JobScreen() {
     <>
       <Stack.Screen options={{ title: j.name }} />
       <ScrollView
-        contentContainerClassName="p-4 pb-12"
-        refreshControl={
-          <RefreshControl
-            refreshing={job.isRefetching || runs.isRefetching}
-            tintColorClassName="accent-muted-foreground"
-            onRefresh={() => {
-              void job.refetch()
-              void runs.refetch()
-            }}
-          />
-        }
+        contentContainerClassName={cn(PAGE, "p-4 pb-12")}
+        refreshControl={refreshControl(pull)}
       >
         <View className="flex-row items-stretch gap-3">
           <Button onPress={runNow} disabled={active || run.isPending} className="flex-1">

@@ -1,28 +1,32 @@
 import { router } from "expo-router"
-import { FlatList, Pressable, RefreshControl, View } from "react-native"
-import { Centered, EmptyState, RunStatusBadge, Text } from "@/components/ui"
+import { FlatList, Pressable, View } from "react-native"
+import { Centered, EmptyState, refreshControl, RunStatusBadge, StaleBanner, Text } from "@/components/ui"
 import { Glyph } from "@/components/icons"
 import { Switch } from "@/components/rn/switch"
 import { useJobs, useToggleJob } from "@/hooks/queries"
+import { usePullRefresh } from "@/hooks/usePullRefresh"
 import { scheduleLabel, timeAgo } from "@/lib/format"
 import type { ScheduledJob } from "@/lib/types"
 import { NEW_REPOSITORY } from "@/lib/types"
-import { cn } from "@/lib/utils"
+import { PAGE, cn } from "@/lib/utils"
 import { agentLabels, isAgent } from "@/lib/vendor/agents"
 
 export default function JobsTab() {
-  const { data, isLoading, isRefetching, refetch, error } = useJobs()
+  const { data, isLoading, refetch, error, dataUpdatedAt } = useJobs()
+  const pull = usePullRefresh(refetch)
 
   if (isLoading) return <Centered />
 
   return (
+    <>
+    {error && data ? <StaleBanner updatedAt={dataUpdatedAt} onRetry={() => void refetch()} /> : null}
     <FlatList
       data={data ?? []}
       keyExtractor={(j) => j.id}
       renderItem={({ item }) => <JobRow job={item} />}
-      refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColorClassName="accent-muted-foreground" />}
+      refreshControl={refreshControl(pull)}
       ItemSeparatorComponent={() => <View className="h-hairline ml-4 bg-border" />}
-      contentContainerClassName={!data?.length ? "grow" : undefined}
+      contentContainerClassName={cn(PAGE, !data?.length && "grow")}
       ListEmptyComponent={
         <EmptyState
           icon={error ? "alert-circle" : "clock"}
@@ -31,6 +35,7 @@ export default function JobsTab() {
         />
       }
     />
+    </>
   )
 }
 

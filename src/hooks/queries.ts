@@ -20,9 +20,6 @@ export function useChats() {
   return useQuery({
     queryKey: chatsKey,
     queryFn: () => api.listChats(),
-    // Chats change on the web and from schedules too, so keep the list fresh:
-    // quickly while an agent is running, slowly otherwise. (Pauses in the background.)
-    refetchInterval: (q) => (q.state.data?.some((c) => c.activeAssistantMessageId) ? 5_000 : 30_000),
     select: (chats) =>
       chats
         .filter((c) => !c.archived)
@@ -35,9 +32,6 @@ export function useChat(chatId: string) {
   return useQuery({
     queryKey: chatKey(chatId),
     queryFn: () => api.getChat(chatId),
-    // While idle, check for turns started elsewhere (web, schedules); once one is
-    // running, the live stream takes over and polling stops.
-    refetchInterval: (q) => (q.state.data?.activeAssistantMessageId ? false : 8_000),
   })
 }
 

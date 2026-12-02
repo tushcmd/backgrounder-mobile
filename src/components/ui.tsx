@@ -4,11 +4,13 @@
 // here so screens have one import.
 
 import type { ReactNode } from "react"
-import { ActivityIndicator, Pressable, View } from "react-native"
+import { ActivityIndicator, Pressable, RefreshControl, View } from "react-native"
 import { Glyph, type IconName } from "@/components/icons"
 import { Badge } from "@/components/rn/badge"
 import { Text } from "@/components/rn/text"
 import type { RunStatus } from "@/lib/types"
+import { useNow } from "@/hooks/useNow"
+import { timeAgo } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 export { Badge } from "@/components/rn/badge"
@@ -100,5 +102,32 @@ export function RunStatusBadge({ status }: { status: RunStatus }) {
         {LABELS[status] ?? status}
       </Text>
     </Badge>
+  )
+}
+
+/** Pull-to-refresh control with the app colours (spinner and Android circle). */
+// A plain function, not a component: react-native-web clones the `refreshControl`
+// element and hands it the list as children, so it must be a real RefreshControl.
+export function refreshControl({ refreshing, onRefresh }: { refreshing: boolean; onRefresh: () => void }) {
+  return (
+    <RefreshControl
+      refreshing={refreshing}
+      onRefresh={onRefresh}
+      tintColorClassName="accent-muted-foreground"
+      colorsClassName="accent-foreground"
+      progressBackgroundColorClassName="accent-card"
+    />
+  )
+}
+
+/** Shown when a refresh failed but older data is still on screen. */
+export function StaleBanner({ updatedAt, onRetry }: { updatedAt: number; onRetry: () => void }) {
+  const now = useNow()
+  return (
+    <Pressable onPress={onRetry} className="flex-row items-center gap-2 bg-muted px-4 py-2 active:opacity-70">
+      <Glyph name="wifi-off" className="size-4 text-muted-foreground" />
+      <Text className="flex-1 text-[13px] text-muted-foreground">No connection. Showing data from {timeAgo(updatedAt, now)}.</Text>
+      <Text className="text-[13px] font-semibold">Retry</Text>
+    </Pressable>
   )
 }

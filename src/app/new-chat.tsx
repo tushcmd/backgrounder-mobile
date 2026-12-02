@@ -7,6 +7,7 @@ import { PickerSheet, type PickerItem } from "@/components/PickerSheet"
 import { Textarea } from "@/components/rn/textarea"
 import { useBranches, useCreateChat, useRepos, useSettings } from "@/hooks/queries"
 import { NEW_REPOSITORY } from "@/lib/types"
+import { PAGE, cn } from "@/lib/utils"
 import {
   ALL_AGENTS,
   type Agent,
@@ -99,7 +100,7 @@ export default function NewChatScreen() {
 
   return (
     <KeyboardAvoidingView className="flex-1" behavior="padding">
-      <ScrollView contentContainerClassName="p-4 pb-12" keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerClassName={cn(PAGE, "p-4 pb-12")} keyboardShouldPersistTaps="handled">
         <SectionTitle>Where</SectionTitle>
         <Group>
           <Row

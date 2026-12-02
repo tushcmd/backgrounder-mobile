@@ -1,9 +1,11 @@
+import { useQueryClient } from "@tanstack/react-query"
 import * as Crypto from "expo-crypto"
 import * as Linking from "expo-linking"
 import * as WebBrowser from "expo-web-browser"
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import type { ReactNode } from "react"
 import { ApiClient, normalizeServerUrl } from "./api"
+import { clearPersistedCache } from "./persist"
 import { deleteItem, getItem, setItem } from "./storage"
 
 // Sign-in reuses the server's desktop flow, so no server changes are needed:
@@ -49,13 +51,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })()
   }, [])
 
+  const queryClient = useQueryClient()
   const signOut = useCallback(async () => {
     await deleteItem(TOKEN_KEY)
+    // Don't leave the previous account's chats on screen or on disk.
+    queryClient.clear()
+    clearPersistedCache()
     setState((s) => ({
       status: "signedOut",
       serverUrl: s.status === "loading" ? null : s.serverUrl,
     }))
-  }, [])
+  }, [queryClient])
 
   const completeSignIn = useCallback(async (params: Record<string, unknown>) => {
     const flow = pending.current

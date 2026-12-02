@@ -102,7 +102,7 @@ function ChatScreen() {
           ref={listRef}
           data={chat.messages}
           keyExtractor={(m) => m.id}
-          contentContainerClassName="gap-4 p-4"
+          contentContainerClassName="w-full max-w-[768px] gap-4 self-center p-4"
           renderItem={({ item }) => <MessageView message={item} running={running && item.id === activeId} />}
           onContentSizeChange={() => stickToBottom.current && scrollToEnd()}
           onScroll={(e) => {
@@ -128,7 +128,7 @@ function ChatScreen() {
         ) : null}
 
         <SafeAreaView edges={["bottom"]} className="border-t border-border bg-background">
-          <View className="flex-row items-end gap-2 px-3 py-2">
+          <View className="w-full max-w-[768px] flex-row items-end gap-2 self-center px-3 py-2">
           <Input
             value={draft}
             onChangeText={setDraft}

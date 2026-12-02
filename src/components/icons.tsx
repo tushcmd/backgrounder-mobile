@@ -33,6 +33,7 @@ import {
   Settings,
   Sunrise,
   User,
+  WifiOff,
   X,
   Zap,
 } from "lucide-react-native"
@@ -70,6 +71,7 @@ export const ICONS = {
   settings: Settings,
   sunrise: Sunrise,
   user: User,
+  "wifi-off": WifiOff,
   x: X,
   zap: Zap,
 } satisfies Record<string, LucideIcon>

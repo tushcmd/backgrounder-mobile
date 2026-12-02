@@ -1,13 +1,14 @@
 import { useLocalSearchParams } from "expo-router"
 import { memo, useState } from "react"
-import { ActivityIndicator, Alert, FlatList, Linking, Pressable, RefreshControl, View } from "react-native"
-import { Badge, Button, Centered, EmptyState, Text } from "@/components/ui"
+import { ActivityIndicator, Alert, FlatList, Linking, Pressable, View } from "react-native"
+import { Badge, Button, Centered, EmptyState, refreshControl, Text } from "@/components/ui"
 import { Glyph } from "@/components/icons"
 import { useChanges, useChat, useCreatePullRequest, useSettings } from "@/hooks/queries"
 import { ApiError } from "@/lib/api"
 import type { ChangedFile } from "@/lib/types"
 import { NEW_REPOSITORY } from "@/lib/types"
-import { MONO, cn } from "@/lib/utils"
+import { usePullRefresh } from "@/hooks/usePullRefresh"
+import { MONO, PAGE, cn } from "@/lib/utils"
 
 const MAX_DIFF_LINES = 400
 
@@ -18,6 +19,7 @@ export default function ChangesScreen() {
   const [wake, setWake] = useState(false)
   const changes = useChanges(chat.data?.sandboxId, wake)
   const pr = useCreatePullRequest()
+  const pull = usePullRefresh(changes.refetch)
 
   if (chat.isLoading) return <Centered />
   const c = chat.data
@@ -81,7 +83,8 @@ export default function ChangesScreen() {
     <FlatList
       data={files}
       keyExtractor={(f) => f.path}
-      refreshControl={<RefreshControl refreshing={changes.isRefetching} onRefresh={() => void changes.refetch()} tintColorClassName="accent-muted-foreground" />}
+      refreshControl={refreshControl(pull)}
+      contentContainerClassName={PAGE}
       ListHeaderComponent={
         <View className="gap-1 border-b border-border p-4">
           <Text className="text-lg font-semibold">

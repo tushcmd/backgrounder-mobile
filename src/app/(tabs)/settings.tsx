@@ -1,12 +1,14 @@
 import Constants from "expo-constants"
 import { useState } from "react"
-import { Alert, RefreshControl, ScrollView, View } from "react-native"
-import { Group, Row, SectionTitle, Text } from "@/components/ui"
+import { Alert, ScrollView, View } from "react-native"
+import { Group, refreshControl, Row, SectionTitle, Text } from "@/components/ui"
 import { PickerSheet, type PickerItem } from "@/components/PickerSheet"
 import { useCredits, useSessionUser, useSettings, useUpdateSettings } from "@/hooks/queries"
+import { usePullRefresh } from "@/hooks/usePullRefresh"
 import { useAuth } from "@/lib/auth"
+import { THEME_LABELS, type ThemePref, useThemePref } from "@/lib/theme-pref"
 import type { UserSettings } from "@/lib/types"
-import { cn } from "@/lib/utils"
+import { PAGE, cn } from "@/lib/utils"
 import {
   ALL_AGENTS,
   agentIsReady,
@@ -17,16 +19,6 @@ import {
   modelLabel,
   resolveModelForAgent,
 } from "@/lib/vendor/agents"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/rn/alert-dialog"
 
 const PR_DESCRIPTIONS: { key: UserSettings["defaultPrDescriptionType"]; label: string }[] = [
   { key: "short", label: "Short summary" },
@@ -41,8 +33,8 @@ export default function SettingsTab() {
   const settings = useSettings()
   const credits = useCredits()
   const update = useUpdateSettings()
-  const [picker, setPicker] = useState<null | "agent" | "model" | "pr">(null)
-  const [showSignOutDialog, setShowSignOutDialog] = useState(false)
+  const [picker, setPicker] = useState<null | "agent" | "model" | "pr" | "theme">(null)
+  const [themePref, setThemePref] = useThemePref()
 
   const s = settings.data?.settings
   const flags = settings.data?.credentialFlags
@@ -65,23 +57,19 @@ export default function SettingsTab() {
     disabledReason: "Add the provider's key on the web app",
   }))
 
-  const refreshing = settings.isRefetching || credits.isRefetching
+  const confirmSignOut = () =>
+    Alert.alert("Sign out?", "You'll need to sign in with GitHub again.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Sign out", style: "destructive", onPress: () => void signOut() },
+    ])
+
+  const pull = usePullRefresh(() => Promise.all([settings.refetch(), credits.refetch(), user.refetch()]))
   const balance = credits.data?.balanceUsd ?? settings.data?.creditBalanceUsd
 
   return (
     <ScrollView
-      contentContainerClassName="p-4 pb-12"
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          tintColorClassName="accent-muted-foreground"
-          onRefresh={() => {
-            void settings.refetch()
-            void credits.refetch()
-            void user.refetch()
-          }}
-        />
-      }
+      contentContainerClassName={cn(PAGE, "p-4 pb-12")}
+      refreshControl={refreshControl(pull)}
     >
       <SectionTitle>Account</SectionTitle>
       <Group>
@@ -131,15 +119,14 @@ export default function SettingsTab() {
       </Group>
       <Text className="text-[13px] text-muted-foreground mx-1 mt-2">API keys and agent credentials are managed on the web app.</Text>
 
+      <SectionTitle>Appearance</SectionTitle>
+      <Group>
+        <Row label="Theme" value={THEME_LABELS[themePref]} icon="moon" onPress={() => setPicker("theme")} last />
+      </Group>
+
       <SectionTitle>Session</SectionTitle>
       <Group>
-        <Row
-          label="Sign out"
-          icon="log-out"
-          destructive
-          onPress={() => setShowSignOutDialog(true)}
-          last
-        />
+        <Row label="Sign out" icon="log-out" destructive onPress={confirmSignOut} last />
       </Group>
 
       <Text className="text-[13px] text-muted-foreground mt-8 text-center">Background Agents mobile {Constants.expoConfig?.version ?? ""}</Text>
@@ -152,6 +139,7 @@ export default function SettingsTab() {
         onClose={() => setPicker(null)}
         onSelect={(key) => {
           if (!isAgent(key)) return
+          // Saved as a pair, like the web app does.
           save({ defaultAgent: key, defaultModel: resolveModelForAgent(key, flags) })
         }}
       />
@@ -164,6 +152,14 @@ export default function SettingsTab() {
         onSelect={(key) => save({ defaultAgent: agent, defaultModel: key })}
       />
       <PickerSheet
+        visible={picker === "theme"}
+        title="Theme"
+        items={(Object.keys(THEME_LABELS) as ThemePref[]).map((k) => ({ key: k, label: THEME_LABELS[k] }))}
+        selectedKey={themePref}
+        onClose={() => setPicker(null)}
+        onSelect={(key) => setThemePref(key as ThemePref)}
+      />
+      <PickerSheet
         visible={picker === "pr"}
         title="PR description"
         items={PR_DESCRIPTIONS.map((p) => ({ key: p.key, label: p.label }))}
@@ -171,21 +167,6 @@ export default function SettingsTab() {
         onClose={() => setPicker(null)}
         onSelect={(key) => save({ defaultPrDescriptionType: key as UserSettings["defaultPrDescriptionType"] })}
       />
-
-      <AlertDialog open={showSignOutDialog} onOpenChange={setShowSignOutDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Sign out?</AlertDialogTitle>
-            <AlertDialogDescription>You&apos;ll need to sign in with GitHub again.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onPress={() => setShowSignOutDialog(false)}>Cancel</AlertDialogCancel>
-            <AlertDialogAction onPress={() => { void signOut(); setShowSignOutDialog(false); }}>
-              Sign out
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </ScrollView>
   )
 }
