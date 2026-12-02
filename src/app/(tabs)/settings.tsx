@@ -17,6 +17,16 @@ import {
   modelLabel,
   resolveModelForAgent,
 } from "@/lib/vendor/agents"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/rn/alert-dialog"
 
 const PR_DESCRIPTIONS: { key: UserSettings["defaultPrDescriptionType"]; label: string }[] = [
   { key: "short", label: "Short summary" },
@@ -32,6 +42,7 @@ export default function SettingsTab() {
   const credits = useCredits()
   const update = useUpdateSettings()
   const [picker, setPicker] = useState<null | "agent" | "model" | "pr">(null)
+  const [showSignOutDialog, setShowSignOutDialog] = useState(false)
 
   const s = settings.data?.settings
   const flags = settings.data?.credentialFlags
@@ -53,12 +64,6 @@ export default function SettingsTab() {
     disabled: !hasCredentialsForModel(m, flags, agent),
     disabledReason: "Add the provider's key on the web app",
   }))
-
-  const confirmSignOut = () =>
-    Alert.alert("Sign out?", "You'll need to sign in with GitHub again.", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Sign out", style: "destructive", onPress: () => void signOut() },
-    ])
 
   const refreshing = settings.isRefetching || credits.isRefetching
   const balance = credits.data?.balanceUsd ?? settings.data?.creditBalanceUsd
@@ -128,7 +133,13 @@ export default function SettingsTab() {
 
       <SectionTitle>Session</SectionTitle>
       <Group>
-        <Row label="Sign out" icon="log-out" destructive onPress={confirmSignOut} last />
+        <Row
+          label="Sign out"
+          icon="log-out"
+          destructive
+          onPress={() => setShowSignOutDialog(true)}
+          last
+        />
       </Group>
 
       <Text className="text-[13px] text-muted-foreground mt-8 text-center">Background Agents mobile {Constants.expoConfig?.version ?? ""}</Text>
@@ -141,7 +152,6 @@ export default function SettingsTab() {
         onClose={() => setPicker(null)}
         onSelect={(key) => {
           if (!isAgent(key)) return
-          // Saved as a pair, like the web app does.
           save({ defaultAgent: key, defaultModel: resolveModelForAgent(key, flags) })
         }}
       />
@@ -161,6 +171,21 @@ export default function SettingsTab() {
         onClose={() => setPicker(null)}
         onSelect={(key) => save({ defaultPrDescriptionType: key as UserSettings["defaultPrDescriptionType"] })}
       />
+
+      <AlertDialog open={showSignOutDialog} onOpenChange={setShowSignOutDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Sign out?</AlertDialogTitle>
+            <AlertDialogDescription>You&apos;ll need to sign in with GitHub again.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onPress={() => setShowSignOutDialog(false)}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onPress={() => { void signOut(); setShowSignOutDialog(false); }}>
+              Sign out
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </ScrollView>
   )
 }
