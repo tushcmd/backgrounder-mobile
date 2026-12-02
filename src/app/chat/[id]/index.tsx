@@ -24,6 +24,7 @@ function ChatScreen() {
   const api = useApi()
   const { data: chat, isLoading, error } = useChat(id)
   const activeId = chat?.activeAssistantMessageId ?? null
+  const running = !!activeId
   const stream = useAgentStream(api, id, activeId)
   const send = useSendMessage(id)
   const stop = useStopAgent(id)
@@ -33,6 +34,23 @@ function ChatScreen() {
   // to read isn't undone by streaming output.
   const stickToBottom = useRef(true)
   const scrollToEnd = (animated = false) => listRef.current?.scrollToEnd({ animated })
+
+  // Initial scroll to bottom when chat loads or messages change
+  useEffect(() => {
+    if (chat?.messages.length) {
+      setTimeout(() => scrollToEnd(false), 0)
+    }
+  }, [chat?.messages.length])
+
+  // Scroll to bottom when a new message arrives via stream (assistant message growing)
+  useEffect(() => {
+    if (running && stickToBottom.current) {
+      const activeMsg = chat?.messages.find((m) => m.id === activeId)
+      if (activeMsg?.content) {
+        setTimeout(() => scrollToEnd(true), 50)
+      }
+    }
+  }, [running, activeId, chat?.messages, stickToBottom.current])
 
   // The keyboard shrinks the list; keep the latest message in view.
   useEffect(() => {
@@ -57,7 +75,6 @@ function ChatScreen() {
     )
   }
 
-  const running = !!activeId
   const onSend = () => {
     const text = draft.trim()
     if (!text) return
@@ -88,7 +105,7 @@ function ChatScreen() {
       />
       <KeyboardAvoidingView
         className="flex-1"
-        behavior="padding"
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
         // Edge-to-edge Android no longer resizes the window for the keyboard, so pad on both platforms.
         keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 0}
       >
