@@ -53,6 +53,8 @@ export function PickerSheet({
     return items.filter((i) => i.label.toLowerCase().includes(q) || i.sublabel?.toLowerCase().includes(q))
   }, [items, query])
   const data = query ? filtered : [...(header ?? []), ...filtered]
+  // Short lists (agents, a few models) don't need a search box.
+  const searchable = items.length > 8 || !!onEndReached
 
   const close = () => {
     setQuery("")
@@ -68,6 +70,7 @@ export function PickerSheet({
             <Glyph name="x" className="size-[22px]" />
           </Pressable>
         </View>
+        {searchable ? (
         <View className="m-3 flex-row items-center gap-2 rounded-md bg-muted px-3">
           <Glyph name="search" className="size-4 text-muted-foreground" />
           <Input
@@ -79,6 +82,7 @@ export function PickerSheet({
             className="h-auto flex-1 border-0 bg-transparent px-0 py-2.5 text-[15px] shadow-none"
           />
         </View>
+        ) : null}
         <FlatList
           data={data}
           keyExtractor={(i) => i.key}

@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useEffect, useRef, useState } from "react"
 import { AppState } from "react-native"
 import { runAgentStream } from "@/lib/agentStream"
-import type { ApiClient } from "@/lib/api"
+import { type ApiClient, describeError } from "@/lib/api"
 import type { ChatDetail, StreamPhase } from "@/lib/types"
 import { chatKey, chatsKey } from "./queries"
 
@@ -69,13 +69,13 @@ export function useAgentStream(api: ApiClient, chatId: string, assistantMessageI
       },
       onPhase: (phase) => setState((s) => ({ forId: assistantMessageId, error: null, ...(s.forId === assistantMessageId ? s : {}), phase })),
       onComplete: (complete) => {
-        setState({ forId: assistantMessageId, phase: null, error: complete.status === "error" ? complete.error ?? "Agent failed" : null })
+        setState({ forId: assistantMessageId, phase: null, error: complete.status === "error" ? describeError(complete.error ?? "Agent failed") : null })
         // The server has now persisted the turn and cleared activeAssistantMessageId.
         void queryClient.invalidateQueries({ queryKey: chatKey(chatId) })
         void queryClient.invalidateQueries({ queryKey: chatsKey })
       },
       onFatal: (error) => {
-        setState({ forId: assistantMessageId, phase: null, error: error.message })
+        setState({ forId: assistantMessageId, phase: null, error: describeError(error) })
         void queryClient.invalidateQueries({ queryKey: chatKey(chatId) })
       },
     })

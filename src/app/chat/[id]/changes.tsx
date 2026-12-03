@@ -8,6 +8,7 @@ import { ApiError } from "@/lib/api"
 import type { ChangedFile } from "@/lib/types"
 import { NEW_REPOSITORY } from "@/lib/types"
 import { usePullRefresh } from "@/hooks/usePullRefresh"
+import { success } from "@/lib/haptics"
 import { MONO, PAGE, cn } from "@/lib/utils"
 
 const MAX_DIFF_LINES = 400
@@ -46,11 +47,13 @@ export default function ChangesScreen() {
         descriptionType: settings.data?.settings.defaultPrDescriptionType,
       },
       {
-        onSuccess: (res) =>
+        onSuccess: (res) => {
+          success()
           Alert.alert(`PR #${res.number} opened`, res.title, [
             { text: "Close", style: "cancel" },
             { text: "Open on GitHub", onPress: () => void Linking.openURL(res.url) },
-          ]),
+          ])
+        },
         onError: (e) => Alert.alert("Couldn't open a PR", e.message),
       }
     )

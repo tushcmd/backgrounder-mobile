@@ -7,6 +7,7 @@ import { Badge, Button, Centered, EmptyState, refreshControl, StaleBanner, Text 
 import { useChats } from "@/hooks/queries"
 import { useNow } from "@/hooks/useNow"
 import { usePullRefresh } from "@/hooks/usePullRefresh"
+import { tap } from "@/lib/haptics"
 import { timeAgo } from "@/lib/format"
 import type { ChatSummary } from "@/lib/types"
 import { NEW_REPOSITORY } from "@/lib/types"
@@ -64,7 +65,10 @@ export default function ChatsTab() {
             {FILTERS.map((f) => (
               <Pressable
                 key={f.key}
-                onPress={() => setFilter(f.key)}
+                onPress={() => {
+                  tap()
+                  setFilter(f.key)
+                }}
                 className={cn("rounded-full border border-border px-3 py-1.5", filter === f.key ? "border-primary bg-primary" : "bg-card")}
               >
                 <Text className={cn("text-[13px]", filter === f.key && "font-semibold text-primary-foreground")}>{f.label}</Text>

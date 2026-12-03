@@ -35,6 +35,35 @@ export function normalizeServerUrl(input: string): string {
   return url
 }
 
+export const NETWORK_MESSAGE = "Can't reach the server. Check your connection and try again."
+
+/** Pull a readable sentence out of a server error body (string, JSON text or object). */
+function readableError(value: unknown): string {
+  if (typeof value === "string") {
+    const t = value.trim()
+    if (t.startsWith("{") || t.startsWith("[")) {
+      try {
+        return readableError(JSON.parse(t))
+      } catch {}
+    }
+    // An HTML error page or a very long dump is not something to show.
+    return t.startsWith("<") || t.length > 200 ? "" : t
+  }
+  if (value && typeof value === "object") {
+    const o = value as Record<string, unknown>
+    return readableError(o.error ?? o.message ?? "")
+  }
+  return ""
+}
+
+/** Message for any thrown value: friendly for network failures, never raw JSON. */
+export function describeError(e: unknown): string {
+  if (e instanceof ApiError) return e.message
+  const raw = e instanceof Error ? e.message : String(e)
+  if (/network|fetch|java\.|timed? ?out|connect|unable to resolve|socket|offline|ECONN/i.test(raw)) return NETWORK_MESSAGE
+  return readableError(raw) || "Something went wrong."
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message)
@@ -54,16 +83,22 @@ export class ApiClient {
   }
 
   private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const res = await fetch(`${this.baseUrl}${path}`, {
-      ...init,
-      // Never let the platform cookie jar override our header.
-      credentials: "omit",
-      headers: {
-        ...this.headers,
-        ...(init.body ? { "Content-Type": "application/json" } : {}),
-        ...(init.headers as Record<string, string> | undefined),
-      },
-    })
+    let res: Response
+    try {
+      res = await fetch(`${this.baseUrl}${path}`, {
+        ...init,
+        // Never let the platform cookie jar override our header.
+        credentials: "omit",
+        headers: {
+          ...this.headers,
+          ...(init.body ? { "Content-Type": "application/json" } : {}),
+          ...(init.headers as Record<string, string> | undefined),
+        },
+      })
+    } catch (e) {
+      if (e instanceof Error && e.name === "AbortError") throw e
+      throw new ApiError(0, NETWORK_MESSAGE)
+    }
     if (res.status === 401) {
       this.onUnauthorized()
       throw new ApiError(401, "Your session has expired. Sign in again.")
@@ -71,9 +106,7 @@ export class ApiClient {
     const text = await res.text()
     const body = text ? safeJson(text) : null
     if (!res.ok) {
-      const serverMessage =
-        body && typeof body === "object" && "error" in body ? String((body as { error: unknown }).error) : ""
-      throw new ApiError(res.status, serverMessage || `Request failed (${res.status})`)
+      throw new ApiError(res.status, readableError(body) || `Request failed (${res.status})`)
     }
     return body as T
   }

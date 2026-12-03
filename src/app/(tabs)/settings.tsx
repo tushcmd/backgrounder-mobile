@@ -1,11 +1,24 @@
 import Constants from "expo-constants"
 import { useState } from "react"
-import { Alert, ScrollView, View } from "react-native"
+import { Alert, Pressable, ScrollView, View } from "react-native"
 import { Group, refreshControl, Row, SectionTitle, Text } from "@/components/ui"
+import { ChoiceDialog } from "@/components/ChoiceDialog"
+import { Glyph, type IconName } from "@/components/icons"
 import { PickerSheet, type PickerItem } from "@/components/PickerSheet"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/rn/alert-dialog"
 import { useCredits, useSessionUser, useSettings, useUpdateSettings } from "@/hooks/queries"
 import { usePullRefresh } from "@/hooks/usePullRefresh"
 import { useAuth } from "@/lib/auth"
+import { tap, warn } from "@/lib/haptics"
 import { THEME_LABELS, type ThemePref, useThemePref } from "@/lib/theme-pref"
 import type { UserSettings } from "@/lib/types"
 import { PAGE, cn } from "@/lib/utils"
@@ -20,6 +33,12 @@ import {
   resolveModelForAgent,
 } from "@/lib/vendor/agents"
 
+const THEME_OPTIONS: { key: ThemePref; icon: IconName }[] = [
+  { key: "system", icon: "monitor" },
+  { key: "light", icon: "sun" },
+  { key: "dark", icon: "moon" },
+]
+
 const PR_DESCRIPTIONS: { key: UserSettings["defaultPrDescriptionType"]; label: string }[] = [
   { key: "short", label: "Short summary" },
   { key: "long", label: "Detailed" },
@@ -33,7 +52,8 @@ export default function SettingsTab() {
   const settings = useSettings()
   const credits = useCredits()
   const update = useUpdateSettings()
-  const [picker, setPicker] = useState<null | "agent" | "model" | "pr" | "theme">(null)
+  const [picker, setPicker] = useState<null | "agent" | "model" | "pr">(null)
+  const [confirmingSignOut, setConfirmingSignOut] = useState(false)
   const [themePref, setThemePref] = useThemePref()
 
   const s = settings.data?.settings
@@ -56,12 +76,6 @@ export default function SettingsTab() {
     disabled: !hasCredentialsForModel(m, flags, agent),
     disabledReason: "Add the provider's key on the web app",
   }))
-
-  const confirmSignOut = () =>
-    Alert.alert("Sign out?", "You'll need to sign in with GitHub again.", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Sign out", style: "destructive", onPress: () => void signOut() },
-    ])
 
   const pull = usePullRefresh(() => Promise.all([settings.refetch(), credits.refetch(), user.refetch()]))
   const balance = credits.data?.balanceUsd ?? settings.data?.creditBalanceUsd
@@ -121,12 +135,31 @@ export default function SettingsTab() {
 
       <SectionTitle>Appearance</SectionTitle>
       <Group>
-        <Row label="Theme" value={THEME_LABELS[themePref]} icon="moon" onPress={() => setPicker("theme")} last />
+        <View className="flex-row gap-2 p-2">
+          {THEME_OPTIONS.map((o) => {
+            const on = themePref === o.key
+            return (
+              <Pressable
+                key={o.key}
+                onPress={() => {
+                  tap()
+                  setThemePref(o.key)
+                }}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                className={cn("flex-1 items-center gap-1.5 rounded-lg border py-3", on ? "border-primary bg-primary/10" : "border-border")}
+              >
+                <Glyph name={o.icon} className={cn("size-5", on ? "text-primary" : "text-muted-foreground")} />
+                <Text className={cn("text-[13px]", on && "font-semibold")}>{THEME_LABELS[o.key]}</Text>
+              </Pressable>
+            )
+          })}
+        </View>
       </Group>
 
       <SectionTitle>Session</SectionTitle>
       <Group>
-        <Row label="Sign out" icon="log-out" destructive onPress={confirmSignOut} last />
+        <Row label="Sign out" icon="log-out" destructive onPress={() => setConfirmingSignOut(true)} last />
       </Group>
 
       <Text className="text-[13px] text-muted-foreground mt-8 text-center">Background Agents mobile {Constants.expoConfig?.version ?? ""}</Text>
@@ -151,22 +184,34 @@ export default function SettingsTab() {
         onClose={() => setPicker(null)}
         onSelect={(key) => save({ defaultAgent: agent, defaultModel: key })}
       />
-      <PickerSheet
-        visible={picker === "theme"}
-        title="Theme"
-        items={(Object.keys(THEME_LABELS) as ThemePref[]).map((k) => ({ key: k, label: THEME_LABELS[k] }))}
-        selectedKey={themePref}
-        onClose={() => setPicker(null)}
-        onSelect={(key) => setThemePref(key as ThemePref)}
-      />
-      <PickerSheet
+      <ChoiceDialog
         visible={picker === "pr"}
         title="PR description"
-        items={PR_DESCRIPTIONS.map((p) => ({ key: p.key, label: p.label }))}
+        choices={PR_DESCRIPTIONS.map((p) => ({ key: p.key, label: p.label }))}
         selectedKey={s?.defaultPrDescriptionType ?? "short"}
         onClose={() => setPicker(null)}
         onSelect={(key) => save({ defaultPrDescriptionType: key as UserSettings["defaultPrDescriptionType"] })}
       />
+
+      <AlertDialog open={confirmingSignOut} onOpenChange={setConfirmingSignOut}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Sign out?</AlertDialogTitle>
+            <AlertDialogDescription>{"You'll need to sign in with GitHub again."}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              <Text>Cancel</Text>
+            </AlertDialogCancel>
+            <AlertDialogAction className="bg-destructive" onPress={() => {
+                warn()
+                void signOut()
+              }}>
+              <Text>Sign out</Text>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </ScrollView>
   )
 }

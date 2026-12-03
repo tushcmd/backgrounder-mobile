@@ -2,29 +2,58 @@ import "../global.css"
 
 import { PortalHost } from "@rn-primitives/portal"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client"
 import { Stack } from "expo-router"
 import { StatusBar } from "expo-status-bar"
-import { useEffect, useState } from "react"
+import { type ReactNode, useEffect, useState } from "react"
+import { KeyboardProvider } from "react-native-keyboard-controller"
 import { SafeAreaProvider } from "react-native-safe-area-context"
+import { useCSSVariable, useUniwind } from "uniwind"
 import { AuthProvider } from "@/lib/auth"
 import { wireQueryFocus } from "@/lib/focus"
-import { useCSSVariable } from "uniwind"
+import { persister, shouldPersist } from "@/lib/persist"
+import { restoreThemePref } from "@/lib/theme-pref"
+
+const DAY = 24 * 60 * 60 * 1000
+
+function Providers({ client, children }: { client: QueryClient; children: ReactNode }) {
+  if (!persister) return <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  return (
+    <PersistQueryClientProvider
+      client={client}
+      persistOptions={{
+        persister,
+        maxAge: DAY,
+        buster: "1",
+        dehydrateOptions: {
+          shouldDehydrateQuery: (q) => q.state.status === "success" && shouldPersist(q.queryKey),
+        },
+      }}
+    >
+      {children}
+    </PersistQueryClientProvider>
+  )
+}
 
 export default function RootLayout() {
   useEffect(wireQueryFocus, [])
+  useEffect(() => void restoreThemePref(), [])
   const [queryClient] = useState(
     () =>
       new QueryClient({
-        defaultOptions: { queries: { retry: 1, staleTime: 5_000 } },
+        // gcTime must cover the persisted maxAge, or restored data is dropped.
+        defaultOptions: { queries: { retry: 1, staleTime: 5_000, gcTime: DAY } },
       })
   )
+  const { theme } = useUniwind()
   const [background, foreground] = useCSSVariable(["--color-background", "--color-foreground"]) as string[]
 
   return (
     <SafeAreaProvider>
-      <QueryClientProvider client={queryClient}>
+      <KeyboardProvider>
+      <Providers client={queryClient}>
         <AuthProvider>
-          <StatusBar style="auto" />
+          <StatusBar style={theme === "dark" ? "light" : "dark"} />
           <Stack
             screenOptions={{
               headerStyle: { backgroundColor: background },
@@ -43,7 +72,8 @@ export default function RootLayout() {
           </Stack>
           <PortalHost />
         </AuthProvider>
-      </QueryClientProvider>
+      </Providers>
+      </KeyboardProvider>
     </SafeAreaProvider>
   )
 }
