@@ -1,7 +1,7 @@
 import { Redirect, Stack, router, useLocalSearchParams } from "expo-router"
 import { useMemo, useState } from "react"
 import { ActivityIndicator, Alert, FlatList, Pressable, View } from "react-native"
-import { KeyboardAvoidingView } from "react-native-keyboard-controller"
+import { KeyboardAvoidingView } from "@/components/keyboard"
 import { SafeAreaView } from "@/components/safe-area"
 import { MessageView } from "@/components/MessageView"
 import { Input } from "@/components/rn/input"

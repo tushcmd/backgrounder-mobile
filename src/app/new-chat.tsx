@@ -1,6 +1,7 @@
 import { router } from "expo-router"
 import { useMemo, useState } from "react"
-import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView } from "react-native"
+import { ActivityIndicator, Alert, ScrollView } from "react-native"
+import { KeyboardAvoidingView } from "@/components/keyboard"
 import { Button, Group, Row, SectionTitle, Text } from "@/components/ui"
 import { Glyph } from "@/components/icons"
 import { PickerSheet, type PickerItem } from "@/components/PickerSheet"
