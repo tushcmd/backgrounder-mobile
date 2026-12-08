@@ -47,6 +47,8 @@ export interface ChatSummary {
   lastActiveAt: number
   messageCount: number
   sandboxId?: string | null
+  parentChatId?: string | null
+  shareId?: string | null
   planModeEnabled?: boolean
   uncommittedFilesCount?: number
   hasCommits?: boolean
@@ -76,6 +78,7 @@ export interface SendMessagePayload {
   userMessageId: string
   assistantMessageId: string
   timestamp: number
+  planMode?: boolean
 }
 
 /** POST /api/chats/:chatId/messages success body */
@@ -125,6 +128,7 @@ export interface CreateChatBody {
   agent?: string
   model?: string
   planModeEnabled?: boolean
+  parentChatId?: string
 }
 
 export interface GitHubRepo {
@@ -233,4 +237,38 @@ export interface PullRequest {
   url: string
   number: number
   title: string
+}
+
+// --- Chat extras -------------------------------------------------------------
+
+export interface ChatPatch {
+  displayName?: string
+  pinned?: boolean
+  archived?: boolean
+  agent?: string
+  model?: string
+  planModeEnabled?: boolean
+  baseBranch?: string
+  needsSync?: boolean
+}
+
+export interface McpServer {
+  id: string
+  qualifiedName: string
+  displayName: string | null
+  status: string
+  lastError: string | null
+}
+
+export interface Skill {
+  id: string
+  name: string
+  publisher: string
+  fullHandle: string
+}
+
+export interface ConflictState {
+  inRebase: boolean
+  inMerge: boolean
+  conflictedFiles: string[]
 }

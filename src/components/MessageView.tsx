@@ -1,6 +1,7 @@
 import { memo, useState } from "react"
 import { Platform, Pressable, View } from "react-native"
 import Markdown from "react-native-markdown-display"
+import { Glyph } from "@/components/icons"
 import { Text } from "@/components/rn/text"
 import { useCSSVariable } from "uniwind"
 import type { ContentBlock, Message, ToolCall } from "@/lib/types"
@@ -25,6 +26,21 @@ export const MessageView = memo(function MessageView({
   // The markdown library takes a style object, so it gets its colours from the
   // theme variables; everything else here uses Uniwind classes.
   const colors = useCSSVariable(["--color-foreground", "--color-destructive", "--color-muted", "--color-border", "--color-primary"]) as string[]
+
+  // Results of merge / rebase / PR etc. are status lines, not chat bubbles.
+  if (message.messageType === "git-operation") {
+    return (
+      <View className="flex-row items-center gap-2">
+        <Glyph
+          name={message.isError ? "alert-circle" : "check-circle"}
+          className={cn("size-4", message.isError ? "text-destructive" : "text-success")}
+        />
+        <Text selectable className="flex-1 text-sm text-muted-foreground">
+          {message.content}
+        </Text>
+      </View>
+    )
+  }
 
   if (message.role === "user") {
     return (

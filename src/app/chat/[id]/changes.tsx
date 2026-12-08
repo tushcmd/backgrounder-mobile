@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from "expo-router"
 import { memo, useState } from "react"
 import { ActivityIndicator, Alert, FlatList, Linking, Pressable, View } from "react-native"
+import { SignedIn } from "@/components/signed-in"
 import { Badge, Button, Centered, EmptyState, refreshControl, Text } from "@/components/ui"
 import { Glyph } from "@/components/icons"
 import { useChanges, useChat, useCreatePullRequest, useSettings } from "@/hooks/queries"
@@ -13,7 +14,15 @@ import { MONO, PAGE, cn } from "@/lib/utils"
 
 const MAX_DIFF_LINES = 400
 
-export default function ChangesScreen() {
+export default function ChangesRoute() {
+  return (
+    <SignedIn>
+      <ChangesScreen />
+    </SignedIn>
+  )
+}
+
+function ChangesScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const chat = useChat(id)
   const settings = useSettings()

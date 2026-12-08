@@ -12,6 +12,9 @@ import type {
   SendMessageResponse,
   SessionUser,
   SettingsResponse,
+  ChatPatch,
+  McpServer,
+  Skill,
   UserSettings,
 } from "./types"
 
@@ -65,7 +68,7 @@ export function describeError(e: unknown): string {
 }
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(public status: number, message: string, public body?: unknown) {
     super(message)
     this.name = "ApiError"
   }
@@ -106,7 +109,7 @@ export class ApiClient {
     const text = await res.text()
     const body = text ? safeJson(text) : null
     if (!res.ok) {
-      throw new ApiError(res.status, readableError(body) || `Request failed (${res.status})`)
+      throw new ApiError(res.status, readableError(body) || `Request failed (${res.status})`, body)
     }
     return body as T
   }
@@ -147,6 +150,85 @@ export class ApiClient {
   listBranches(owner: string, repo: string): Promise<{ branches: { name: string; protected?: boolean }[] }> {
     const q = `owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repo)}`
     return this.request(`/api/github/branches?${q}`)
+  }
+
+  // --- Chat actions ---
+
+  updateChat(chatId: string, patch: ChatPatch): Promise<unknown> {
+    return this.request(`/api/chats/${encodeURIComponent(chatId)}`, { method: "PATCH", body: JSON.stringify(patch) })
+  }
+
+  /** Also removes branched child chats; the caller cleans up their sandboxes. */
+  deleteChat(chatId: string): Promise<{ deletedChatIds: string[]; sandboxIdsToCleanup: string[] }> {
+    return this.request(`/api/chats/${encodeURIComponent(chatId)}`, { method: "DELETE" })
+  }
+
+  deleteSandbox(sandboxId: string) {
+    return this.request("/api/sandbox/delete", { method: "POST", body: JSON.stringify({ sandboxId }) })
+  }
+
+  recreateSandbox(chatId: string): Promise<{ sandboxId: string }> {
+    return this.request(`/api/chats/${encodeURIComponent(chatId)}/sandbox/recreate`, { method: "POST" })
+  }
+
+  shareChat(chatId: string): Promise<{ shareId: string }> {
+    return this.request(`/api/chats/${encodeURIComponent(chatId)}/share`, { method: "POST" })
+  }
+
+  unshareChat(chatId: string) {
+    return this.request(`/api/chats/${encodeURIComponent(chatId)}/share`, { method: "DELETE" })
+  }
+
+  async getEnv(chatId: string): Promise<Record<string, string>> {
+    const res = await this.request<{ environmentVariables: Record<string, string> }>(
+      `/api/chats/${encodeURIComponent(chatId)}/env`
+    )
+    return res.environmentVariables
+  }
+
+  /** Replaces the whole set. */
+  setEnv(chatId: string, environmentVariables: Record<string, string>) {
+    return this.request(`/api/chats/${encodeURIComponent(chatId)}/env`, {
+      method: "PATCH",
+      body: JSON.stringify({ environmentVariables }),
+    })
+  }
+
+  async listMcpServers(chatId: string): Promise<McpServer[]> {
+    const { servers } = await this.request<{ servers: McpServer[] }>(`/api/chats/${encodeURIComponent(chatId)}/mcp-servers`)
+    return servers
+  }
+
+  removeMcpServer(chatId: string, serverId: string) {
+    return this.request(`/api/chats/${encodeURIComponent(chatId)}/mcp-servers/${encodeURIComponent(serverId)}`, {
+      method: "DELETE",
+    })
+  }
+
+  async listSkills(repo: string): Promise<Skill[]> {
+    const { skills } = await this.request<{ skills: Skill[] }>(`/api/skills?repo=${encodeURIComponent(repo)}`)
+    return skills
+  }
+
+  removeSkill(id: string, chatId: string) {
+    return this.request(`/api/skills/${encodeURIComponent(id)}?chatId=${encodeURIComponent(chatId)}`, { method: "DELETE" })
+  }
+
+  // --- Git ---
+
+  sandboxGit<T = unknown>(body: Record<string, unknown>): Promise<T> {
+    return this.request<T>("/api/sandbox/git", { method: "POST", body: JSON.stringify(body) })
+  }
+
+  compare(body: { owner: string; repo: string; base: string; head: string }): Promise<{ ahead_by: number }> {
+    return this.request("/api/github/compare", { method: "POST", body: JSON.stringify(body) })
+  }
+
+  squash(body: { owner: string; repo: string; head: string; base: string; sandboxId: string; chatId: string }) {
+    return this.request<{ commitsSquashed: number; warning?: string }>("/api/github/squash", {
+      method: "POST",
+      body: JSON.stringify(body),
+    })
   }
 
   // --- Account ---

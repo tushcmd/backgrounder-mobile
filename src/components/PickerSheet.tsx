@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
-import { ActivityIndicator, FlatList, Modal, Pressable, View } from "react-native"
-import { SafeAreaView } from "@/components/safe-area"
+import { ActivityIndicator, FlatList, Pressable, View } from "react-native"
+import { BottomSheet } from "@/components/BottomSheet"
 import { Glyph } from "@/components/icons"
 import { Input } from "@/components/rn/input"
 import { Text } from "@/components/rn/text"
@@ -18,7 +18,7 @@ export interface PickerItem {
 }
 
 /**
- * Full-screen list picker with search, used for repos, branches, agents and
+ * Bottom-sheet list picker with search, used for repos, branches, agents and
  * models. Filtering is local; pass onEndReached to page in more items.
  */
 export function PickerSheet({
@@ -62,14 +62,7 @@ export function PickerSheet({
   }
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
-      <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
-        <View className="flex-row items-center justify-between border-b border-border px-4 py-3.5">
-          <Text className="text-[17px] font-semibold">{title}</Text>
-          <Pressable onPress={close} hitSlop={10} accessibilityLabel="Close">
-            <Glyph name="x" className="size-[22px]" />
-          </Pressable>
-        </View>
+    <BottomSheet visible={visible} title={title} onClose={close} tall={searchable}>
         {searchable ? (
         <View className="m-3 flex-row items-center gap-2 rounded-md bg-muted px-3">
           <Glyph name="search" className="size-4 text-muted-foreground" />
@@ -127,10 +120,6 @@ export function PickerSheet({
             )
           }
         />
-      </SafeAreaView>
-    </Modal>
+    </BottomSheet>
   )
 }
-
-
-

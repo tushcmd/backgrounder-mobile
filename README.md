@@ -76,10 +76,11 @@ A `401` signs you out. The token lasts 30 days, after which you sign in again.
 src/
   app/                 expo-router screens
     _layout.tsx        providers + stack
-    (tabs)/            Chats, Jobs, Settings (auth guard in _layout.tsx)
-    new-chat.tsx       modal: repo, branch, agent, model, first prompt
+    index.tsx          new chat (welcome view + composer); sidebar and header via components/Shell
+    triggers.tsx       scheduled and webhook jobs (settings.tsx: account and preferences)
     chat/[id]/index.tsx  messages, live status, composer, stop
     chat/[id]/changes.tsx  diff + open PR
+    chat/[id]/env.tsx, skills.tsx  from the chat title menu
     job/[id].tsx       job detail, run now, run history
     sign-in.tsx
     auth.tsx           catches the sign-in deep link when it arrives as a link (Android)
@@ -87,6 +88,8 @@ src/
     rn/                React Native Reusables components (Uniwind)
     icons.tsx          Lucide icons by name
     ui.tsx             app kit built on rn/ (Button, Card, Row, Badge…)
+    Shell, AppHeader, Sidebar, SearchOverlay, Composer   the web mobile layout
+    CommandsSheet, GitDialog, BottomSheet, ChatDialogs   sheets and dialogs
     MessageView.tsx, PickerSheet.tsx
   global.css           Tailwind v4 + Uniwind + theme tokens
   hooks/

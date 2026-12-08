@@ -14,6 +14,9 @@ import { wireQueryFocus } from "@/lib/focus"
 import { persister, shouldPersist } from "@/lib/persist"
 import { restoreThemePref } from "@/lib/theme-pref"
 
+// A deep link into any screen still has the new-chat screen underneath.
+export const unstable_settings = { initialRouteName: "index" }
+
 const DAY = 24 * 60 * 60 * 1000
 
 function Providers({ client, children }: { client: QueryClient; children: ReactNode }) {
@@ -62,13 +65,16 @@ export default function RootLayout() {
               contentStyle: { backgroundColor: background },
             }}
           >
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="index" options={{ headerShown: false }} />
+            <Stack.Screen name="triggers" options={{ title: "Triggers" }} />
+            <Stack.Screen name="settings" options={{ title: "Settings" }} />
             <Stack.Screen name="sign-in" options={{ headerShown: false }} />
             <Stack.Screen name="auth" options={{ headerShown: false }} />
-            <Stack.Screen name="chat/[id]/index" options={{ title: "" }} />
+            <Stack.Screen name="chat/[id]/index" options={{ headerShown: false }} />
+            <Stack.Screen name="chat/[id]/env" options={{ title: "Environment variables" }} />
+            <Stack.Screen name="chat/[id]/skills" options={{ title: "Skills" }} />
             <Stack.Screen name="chat/[id]/changes" options={{ title: "Changes" }} />
             <Stack.Screen name="job/[id]" options={{ title: "Job" }} />
-            <Stack.Screen name="new-chat" options={{ title: "New chat", presentation: "modal" }} />
           </Stack>
           <PortalHost />
         </AuthProvider>

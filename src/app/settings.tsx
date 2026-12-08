@@ -2,6 +2,7 @@ import Constants from "expo-constants"
 import { useState } from "react"
 import { Alert, Pressable, ScrollView, View } from "react-native"
 import { Group, refreshControl, Row, SectionTitle, Text } from "@/components/ui"
+import { SignedIn } from "@/components/signed-in"
 import { ChoiceDialog } from "@/components/ChoiceDialog"
 import { Glyph, type IconName } from "@/components/icons"
 import { PickerSheet, type PickerItem } from "@/components/PickerSheet"
@@ -46,7 +47,15 @@ const PR_DESCRIPTIONS: { key: UserSettings["defaultPrDescriptionType"]; label: s
   { key: "none", label: "No description" },
 ]
 
-export default function SettingsTab() {
+export default function SettingsScreen() {
+  return (
+    <SignedIn>
+      <Settings />
+    </SignedIn>
+  )
+}
+
+function Settings() {
   const { state, signOut } = useAuth()
   const user = useSessionUser()
   const settings = useSettings()
