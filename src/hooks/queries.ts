@@ -3,7 +3,8 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import * as Crypto from "expo-crypto"
 import type { ApiClient } from "@/lib/api"
 import { useApi } from "@/lib/auth"
-import type { ChatDetail, CreateChatBody, Message, ScheduledJob, UserSettings } from "@/lib/types"
+import { sortChats } from "@/lib/chat-tree"
+import type { ChatDetail, ChatPatch, ChatSummary, CreateChatBody, Message, ScheduledJob, UserSettings } from "@/lib/types"
 
 export const chatsKey = ["chats"] as const
 export const chatKey = (chatId: string) => ["chat", chatId] as const
@@ -20,10 +21,8 @@ export function useChats() {
   return useQuery({
     queryKey: chatsKey,
     queryFn: () => api.listChats(),
-    select: (chats) =>
-      chats
-        .filter((c) => !c.archived)
-        .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.lastActiveAt - a.lastActiveAt),
+    // Archived chats stay in: the sidebar filter decides what to show.
+    select: sortChats,
   })
 }
 
@@ -66,6 +65,7 @@ async function sendPrompt(api: ApiClient, queryClient: QueryClient, chatId: stri
       userMessageId,
       assistantMessageId,
       timestamp,
+      planMode: chat.planModeEnabled || undefined,
     })
     queryClient.setQueryData<ChatDetail>(chatKey(chatId), (c) =>
       c
@@ -123,6 +123,69 @@ export function useCreateChat() {
       queryClient.setQueryData<ChatDetail>(chatKey(chat.id), { ...chat, messages: [] })
       await sendPrompt(api, queryClient, chat.id, prompt)
       return chat.id
+    },
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: chatsKey }),
+  })
+}
+
+// --- Chat actions ---------------------------------------------------------------
+
+/** Optimistic PATCH of a chat, applied to both the list and the open chat. */
+export function useUpdateChat() {
+  const api = useApi()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: ChatPatch }) => api.updateChat(id, patch),
+    onMutate: async ({ id, patch }) => {
+      await queryClient.cancelQueries({ queryKey: chatKey(id) })
+      await queryClient.cancelQueries({ queryKey: chatsKey })
+      queryClient.setQueryData<ChatSummary[]>(chatsKey, (list) => list?.map((c) => (c.id === id ? { ...c, ...patch } : c)))
+      queryClient.setQueryData<ChatDetail>(chatKey(id), (c) => (c ? { ...c, ...patch } : c))
+    },
+    onSettled: (_d, _e, { id }) => {
+      void queryClient.invalidateQueries({ queryKey: chatsKey })
+      void queryClient.invalidateQueries({ queryKey: chatKey(id) })
+    },
+  })
+}
+
+export function useDeleteChat() {
+  const api = useApi()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const res = await api.deleteChat(id)
+      // Best effort, like the web app: a leftover sandbox expires by itself.
+      for (const sandboxId of res.sandboxIdsToCleanup) void api.deleteSandbox(sandboxId).catch(() => {})
+      return res.deletedChatIds
+    },
+    onSuccess: (ids) => {
+      queryClient.setQueryData<ChatSummary[]>(chatsKey, (list) => list?.filter((c) => !ids.includes(c.id)))
+    },
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: chatsKey }),
+  })
+}
+
+/** A new chat that starts from this chat's branch and inherits its history. */
+export function useBranchChat() {
+  const api = useApi()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (source: ChatSummary) => {
+      if (source.branch) {
+        const [owner, repo] = source.repo.split("/")
+        const { branches } = await api.listBranches(owner, repo)
+        if (!branches.some((b) => b.name === source.branch)) {
+          throw new Error(`${source.branch} isn't on GitHub yet. Branch again once the agent has committed and pushed.`)
+        }
+      }
+      return api.createChat({
+        repo: source.repo,
+        baseBranch: source.branch || source.baseBranch,
+        parentChatId: source.id,
+        agent: source.agent,
+        model: source.model ?? undefined,
+      })
     },
     onSettled: () => void queryClient.invalidateQueries({ queryKey: chatsKey }),
   })
