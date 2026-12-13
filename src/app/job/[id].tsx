@@ -10,6 +10,7 @@ import { NEW_REPOSITORY } from "@/lib/types"
 import { usePullRefresh } from "@/hooks/usePullRefresh"
 import { PAGE, cn } from "@/lib/utils"
 import { agentLabels, isAgent, modelLabel } from "@/lib/vendor/agents"
+import { RowsSkeleton } from "@/components/skeletons"
 
 export default function JobScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -19,7 +20,7 @@ export default function JobScreen() {
   const run = useRunJob()
   const pull = usePullRefresh(() => Promise.all([job.refetch(), runs.refetch()]))
 
-  if (job.isLoading) return <Centered />
+  if (job.isLoading) return <RowsSkeleton count={4} />
   if (!job.data)
     return (
       <Centered>

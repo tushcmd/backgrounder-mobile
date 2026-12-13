@@ -19,6 +19,7 @@ import { checkConflict, gitAction, NO_CONFLICT } from "@/lib/git"
 import { success, warn } from "@/lib/haptics"
 import { NEW_REPOSITORY, type ConflictState } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { MessagesSkeleton } from "@/components/skeletons"
 
 export default function ChatRoute() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -59,9 +60,13 @@ function ChatScreen({ id }: { id: string }) {
   if (!chat) {
     return (
       <Shell>
-        <View className="flex-1 items-center justify-center p-6">
-          {isLoading ? <ActivityIndicator /> : <Text className="text-destructive">{error?.message ?? "Chat not found"}</Text>}
-        </View>
+        {isLoading ? (
+          <MessagesSkeleton />
+        ) : (
+          <View className="flex-1 items-center justify-center p-6">
+            <Text className="text-destructive">{error?.message ?? "Chat not found"}</Text>
+          </View>
+        )}
       </Shell>
     )
   }

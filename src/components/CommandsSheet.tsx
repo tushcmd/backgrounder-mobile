@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
-import { ActivityIndicator, Alert, ScrollView, Share, View } from "react-native"
+import { Alert, ScrollView, Share, View } from "react-native"
 import { BottomSheet, SheetRow } from "@/components/BottomSheet"
 import { Button } from "@/components/rn/button"
 import { Text } from "@/components/rn/text"
@@ -11,6 +11,7 @@ import { useApi } from "@/lib/auth"
 import { chatTitle } from "@/lib/chat-tree"
 import { openChat } from "@/lib/nav"
 import { NEW_REPOSITORY, type ChatDetail, type ConflictState } from "@/lib/types"
+import { RowsSkeleton } from "@/components/skeletons"
 
 export type GitCommand = "merge" | "rebase" | "pr" | "squash"
 
@@ -101,7 +102,7 @@ export function CommandsSheet({
                 </Button>
               </>
             ) : busy ? (
-              <ActivityIndicator className="p-4" />
+              <RowsSkeleton count={2} />
             ) : (
               <Button variant="outline" onPress={openShare}>
                 <Text>Try again</Text>

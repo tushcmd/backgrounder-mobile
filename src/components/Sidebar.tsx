@@ -3,7 +3,7 @@
 
 import { router } from "expo-router"
 import { useEffect, useMemo, useState } from "react"
-import { ActivityIndicator, Alert, BackHandler, FlatList, Image, Pressable, View } from "react-native"
+import { ActivityIndicator, Alert, BackHandler, FlatList, Linking, Pressable, View } from "react-native"
 import Animated, { FadeIn, FadeOut, SlideInLeft, SlideOutLeft } from "react-native-reanimated"
 import { DeleteDialog, RenameDialog } from "@/components/ChatDialogs"
 import { Glyph, IconButton, type IconName } from "@/components/icons"
@@ -15,9 +15,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/rn/dropdown-menu"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/rn/alert-dialog"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/rn/avatar"
 import { Text } from "@/components/rn/text"
 import { SafeAreaView } from "@/components/safe-area"
 import { refreshControl, StaleBanner } from "@/components/ui"
+import { ChatListSkeleton } from "@/components/skeletons"
 import { useBranchChat, useChats, useSessionUser, useUpdateChat } from "@/hooks/queries"
 import { useMenuInsets } from "@/hooks/useMenuInsets"
 import { usePullRefresh } from "@/hooks/usePullRefresh"
@@ -32,9 +35,10 @@ import {
   type TreeRow,
   type Visibility,
 } from "@/lib/chat-tree"
-import { tap } from "@/lib/haptics"
+import { useAuth } from "@/lib/auth"
+import { tap, warn } from "@/lib/haptics"
 import { openChat, openNewChat } from "@/lib/nav"
-import { NEW_REPOSITORY, type ChatSummary } from "@/lib/types"
+import { NEW_REPOSITORY, type ChatSummary, type SessionUser } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 const VISIBILITY_LABELS: Record<keyof Visibility, string> = {
@@ -49,12 +53,14 @@ export function Sidebar({
   onSearch,
   currentChatId,
   onCurrentDeleted,
+  onHelp,
 }: {
   open: boolean
   onClose: () => void
   onSearch: () => void
   currentChatId?: string
   onCurrentDeleted: () => void
+  onHelp: () => void
 }) {
   const chats = useChats()
   const pull = usePullRefresh(chats.refetch)
@@ -129,7 +135,7 @@ export function Sidebar({
                 contentContainerClassName="px-3 py-1"
                 ListEmptyComponent={
                   chats.isLoading ? (
-                    <ActivityIndicator className="p-4" />
+                    <ChatListSkeleton />
                   ) : (
                     <Text className="px-3 py-4 text-sm text-muted-foreground">{chats.error ? chats.error.message : "No chats"}</Text>
                   )
@@ -161,29 +167,11 @@ export function Sidebar({
                 )}
               />
 
-              <Pressable
-                onPress={() => go(() => router.push("/settings"))}
-                className="flex-row items-center gap-3 border-t border-border px-4 py-3 active:bg-accent"
-              >
-                {user.data?.image ? (
-                  <Image source={{ uri: user.data.image }} className="size-10 rounded-full bg-muted" />
-                ) : (
-                  <View className="size-10 items-center justify-center rounded-full bg-muted">
-                    <Glyph name="user" className="size-5 text-muted-foreground" />
-                  </View>
-                )}
-                <View className="flex-1">
-                  <Text numberOfLines={1} className="text-sm font-medium">
-                    {user.data?.name ?? "Account"}
-                  </Text>
-                  {user.data?.email ? (
-                    <Text numberOfLines={1} className="text-xs text-muted-foreground">
-                      {user.data.email}
-                    </Text>
-                  ) : null}
-                </View>
-                <Glyph name="settings" className="size-[18px] text-muted-foreground" />
-              </Pressable>
+              <AccountMenu
+                user={user.data}
+                onSettings={() => go(() => router.push("/settings"))}
+                onHelp={() => go(onHelp)}
+              />
             </SafeAreaView>
           </Animated.View>
         </View>
@@ -355,5 +343,91 @@ export function MenuItem({
       <Glyph name={icon} className={cn("size-4", destructive && "text-destructive")} />
       <Text>{label}</Text>
     </DropdownMenuItem>
+  )
+}
+
+const DOCS_URL = "https://docs.backgrounder.dev"
+
+/** Web's avatar popup: Settings, Help, Docs, Sign out. */
+function AccountMenu({
+  user,
+  onSettings,
+  onHelp,
+}: {
+  user: SessionUser | null | undefined
+  onSettings: () => void
+  onHelp: () => void
+}) {
+  const { signOut } = useAuth()
+  const insets = useMenuInsets()
+  const [confirming, setConfirming] = useState(false)
+  const name = user?.name ?? "Account"
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Pressable className="flex-row items-center gap-3 border-t border-border px-4 py-3 active:bg-accent">
+            <Avatar alt={name} className="size-10">
+              {user?.image ? <AvatarImage source={{ uri: user.image }} /> : null}
+              <AvatarFallback>
+                <Text className="text-sm font-medium text-muted-foreground">{name.slice(0, 1).toUpperCase()}</Text>
+              </AvatarFallback>
+            </Avatar>
+            <View className="flex-1">
+              <Text numberOfLines={1} className="text-sm font-medium">
+                {name}
+              </Text>
+              {user?.email ? (
+                <Text numberOfLines={1} className="text-xs text-muted-foreground">
+                  {user.email}
+                </Text>
+              ) : null}
+            </View>
+            <Glyph name="chevron-up" className="size-[18px] text-muted-foreground" />
+          </Pressable>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent insets={insets} side="top" className="w-56">
+          <DropdownMenuItem onPress={onSettings}>
+            <Glyph name="settings" className="size-4 text-foreground" />
+            <Text>Settings</Text>
+          </DropdownMenuItem>
+          <DropdownMenuItem onPress={onHelp}>
+            <Glyph name="help" className="size-4 text-foreground" />
+            <Text>Help</Text>
+          </DropdownMenuItem>
+          <DropdownMenuItem onPress={() => void Linking.openURL(DOCS_URL)}>
+            <Glyph name="book-open" className="size-4 text-foreground" />
+            <Text>Docs</Text>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="destructive" onPress={() => setConfirming(true)}>
+            <Glyph name="log-out" className="size-4 text-destructive" />
+            <Text>Sign out</Text>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <AlertDialog open={confirming} onOpenChange={setConfirming}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Sign out?</AlertDialogTitle>
+            <AlertDialogDescription>{"You'll need to sign in with GitHub again."}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              <Text>Cancel</Text>
+            </AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive"
+              onPress={() => {
+                warn()
+                void signOut()
+              }}
+            >
+              <Text>Sign out</Text>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   )
 }

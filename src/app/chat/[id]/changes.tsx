@@ -2,7 +2,7 @@ import { useLocalSearchParams } from "expo-router"
 import { memo, useState } from "react"
 import { ActivityIndicator, Alert, FlatList, Linking, Pressable, View } from "react-native"
 import { SignedIn } from "@/components/signed-in"
-import { Badge, Button, Centered, EmptyState, refreshControl, Text } from "@/components/ui"
+import { Badge, Button, EmptyState, refreshControl, Text } from "@/components/ui"
 import { Glyph } from "@/components/icons"
 import { useChanges, useChat, useCreatePullRequest, useSettings } from "@/hooks/queries"
 import { ApiError } from "@/lib/api"
@@ -11,6 +11,7 @@ import { NEW_REPOSITORY } from "@/lib/types"
 import { usePullRefresh } from "@/hooks/usePullRefresh"
 import { success } from "@/lib/haptics"
 import { MONO, PAGE, cn } from "@/lib/utils"
+import { RowsSkeleton } from "@/components/skeletons"
 
 const MAX_DIFF_LINES = 400
 
@@ -31,7 +32,7 @@ function ChangesScreen() {
   const pr = useCreatePullRequest()
   const pull = usePullRefresh(changes.refetch)
 
-  if (chat.isLoading) return <Centered />
+  if (chat.isLoading) return <RowsSkeleton />
   const c = chat.data
   if (!c?.sandboxId) {
     return <EmptyState icon="inbox" title="No sandbox yet" body="Changes appear once the agent has started working." />
@@ -68,7 +69,7 @@ function ChangesScreen() {
     )
   }
 
-  if (changes.isLoading) return <Centered />
+  if (changes.isLoading) return <RowsSkeleton />
   if (asleep) {
     return (
       <EmptyState

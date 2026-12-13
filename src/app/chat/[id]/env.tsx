@@ -8,10 +8,11 @@ import { Button } from "@/components/rn/button"
 import { Input } from "@/components/rn/input"
 import { Text } from "@/components/rn/text"
 import { SignedIn } from "@/components/signed-in"
-import { Centered, EmptyState } from "@/components/ui"
+import { EmptyState } from "@/components/ui"
 import { useApi } from "@/lib/auth"
 import { success } from "@/lib/haptics"
 import { PAGE, cn } from "@/lib/utils"
+import { RowsSkeleton } from "@/components/skeletons"
 
 export default function EnvRoute() {
   return (
@@ -27,7 +28,7 @@ function EnvScreen() {
   // Secrets: dropped from memory on leaving, and never written to the disk cache.
   const env = useQuery({ queryKey: ["env", id], queryFn: () => api.getEnv(id), gcTime: 0, staleTime: Infinity })
 
-  if (env.isLoading) return <Centered />
+  if (env.isLoading) return <RowsSkeleton count={4} />
   if (!env.data) return <EmptyState icon="alert-circle" title="Couldn't load variables" body={env.error?.message} />
   return <EnvForm chatId={id} initial={env.data} />
 }
