@@ -42,7 +42,7 @@ export function useChat(chatId: string) {
 async function sendPrompt(api: ApiClient, queryClient: QueryClient, chatId: string, text: string) {
   const chat = queryClient.getQueryData<ChatDetail>(chatKey(chatId))
   if (!chat) throw new Error("Chat not loaded")
-  if (!chat.model) throw new Error("This chat has no model set. Pick one on the web app first.")
+  if (!chat.model) throw new Error("This chat has no model set. Pick a model first.")
   // Drop any in-flight poll so it can't overwrite the optimistic bubbles below.
   await queryClient.cancelQueries({ queryKey: chatKey(chatId) })
   const userMessageId = Crypto.randomUUID()

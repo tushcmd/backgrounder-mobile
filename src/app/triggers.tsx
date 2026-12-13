@@ -41,7 +41,7 @@ function Triggers() {
         <EmptyState
           icon={error ? "alert-circle" : "clock"}
           title={error ? "Couldn't load triggers" : "No triggers yet"}
-          body={error ? error.message : "Create scheduled or webhook-triggered jobs on the web app. They'll show up here."}
+          body={error ? error.message : "Create scheduled or webhook-triggered jobs on desktop. They'll show up here."}
         />
       }
     />
