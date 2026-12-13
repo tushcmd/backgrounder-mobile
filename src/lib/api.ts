@@ -13,8 +13,10 @@ import type {
   SessionUser,
   SettingsResponse,
   ChatPatch,
+  McpAccount,
   McpServer,
   Skill,
+  SkillResult,
   UserSettings,
 } from "./types"
 
@@ -199,6 +201,20 @@ export class ApiClient {
     return servers
   }
 
+  /** Whether the user's account is linked to an integration, and where to link it. */
+  async mcpAccount(slug: string): Promise<McpAccount> {
+    return this.request<McpAccount>(`/api/mcp/connect/${encodeURIComponent(slug)}`)
+  }
+
+  unlinkMcpAccount(slug: string) {
+    return this.request(`/api/mcp/connect/${encodeURIComponent(slug)}`, { method: "DELETE" })
+  }
+
+  /** Attach a linked integration to a chat. 409 means the account isn't linked yet. */
+  attachMcpServer(chatId: string, attachPath: string) {
+    return this.request(`/api/chats/${encodeURIComponent(chatId)}/mcp-servers/${attachPath}`, { method: "POST" })
+  }
+
   removeMcpServer(chatId: string, serverId: string) {
     return this.request(`/api/chats/${encodeURIComponent(chatId)}/mcp-servers/${encodeURIComponent(serverId)}`, {
       method: "DELETE",
@@ -208,6 +224,30 @@ export class ApiClient {
   async listSkills(repo: string): Promise<Skill[]> {
     const { skills } = await this.request<{ skills: Skill[] }>(`/api/skills?repo=${encodeURIComponent(repo)}`)
     return skills
+  }
+
+  async predefinedSkills(): Promise<SkillResult[]> {
+    const { results } = await this.request<{ results: (Omit<SkillResult, "publisher"> & { id: string })[] }>("/api/skills/predefined")
+    return results.map((r) => ({ ...r, publisher: "predefined" }))
+  }
+
+  async searchSkills(query: string): Promise<SkillResult[]> {
+    const { results } = await this.request<{ results: SkillResult[] }>(`/api/skills/search?q=${encodeURIComponent(query)}`)
+    return results
+  }
+
+  /** Saves the skill on the repo, then puts it in the chat's sandbox if one exists. */
+  async installSkill(repo: string, chatId: string, skill: SkillResult, hasSandbox: boolean): Promise<void> {
+    const { publisher, name, fullHandle, url } = skill
+    await this.request("/api/skills", { method: "POST", body: JSON.stringify({ repo, skills: [{ publisher, name, fullHandle, url }] }) })
+    // No sandbox yet: the skill is saved and installed when the first message creates one.
+    if (!hasSandbox) return
+    const { results } = await this.request<{ results?: { success: boolean; error?: string }[] }>("/api/skills/install", {
+      method: "POST",
+      body: JSON.stringify({ chatId }),
+    })
+    const failed = results?.find((r) => !r.success)
+    if (failed) throw new Error(failed.error || "Saved, but couldn't install into the sandbox.")
   }
 
   removeSkill(id: string, chatId: string) {

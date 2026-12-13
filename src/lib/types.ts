@@ -252,6 +252,13 @@ export interface ChatPatch {
   needsSync?: boolean
 }
 
+export interface McpAccount {
+  connected: boolean
+  /** Where to link the account (GitHub App install or OAuth consent). */
+  installUrl?: string
+  authUrl?: string
+}
+
 export interface McpServer {
   id: string
   qualifiedName: string
@@ -265,6 +272,16 @@ export interface Skill {
   name: string
   publisher: string
   fullHandle: string
+}
+
+/** A skill from the predefined list or the skills registry search. */
+export interface SkillResult {
+  publisher: string
+  name: string
+  fullHandle: string
+  description?: string
+  url: string
+  installs?: number
 }
 
 export interface ConflictState {
