@@ -14,17 +14,25 @@ It talks to an existing background-agents deployment (the Next.js `web` package)
   <img src="docs/images/chat-list.jpg" width="23%" alt="Sidebar with chat list" />
 </p>
 
-- **Sign in with GitHub.** Reuses the server's desktop sign-in flow.
-- **Chat list.** Pinned chats first, a "Running" badge, pull to refresh.
+The app follows the web app's mobile layout: a header with a menu button, a slide-in sidebar, and the composer at the bottom. There are no tabs.
+
+- **Sign in with GitHub.** Reuses the server's desktop sign-in flow. The sign-in screen links to the privacy policy.
+- **Sidebar.** Search, new chat, a repository filter, chats grouped by repository with branches nested under their parent, and a per-chat menu (rename, pin, branch, archive, delete). Triggers are listed here too. The avatar at the bottom opens Settings, Help, Docs and Sign out.
+- **Header.** Chat title menu (rename, view changes, environment variables, skills, delete), credit warning, help, and a Commands sheet.
 - **Chat view.** Markdown replies and collapsible tool calls, with the output shown on tap.
 - **Live output.** Follows the running agent turn over Server-Sent Events and reconnects from the last cursor. The server closes the stream on purpose every ~4 minutes, and the app also reconnects when it returns from the background.
-- **Follow-ups and stopping.** Send a follow-up prompt, using the chat's agent and model, or stop a running agent.
-- **New chat.** Pick a repo (or a new repository), base branch, agent and model, write the first prompt and start. It starts from your saved defaults, and greys out agents or models with no API key.
+- **Composer.** Repo and branch, an Edit/Plan switch, MCP, and agent and model pickers (agents and models with no API key are greyed out). Send follow-ups with the chat's agent and model, or stop a running agent.
+- **New chat.** Pick a repo (or a new repository), base branch, agent and model, write the first prompt and start. It starts from your saved defaults.
+- **Git commands.** Merge, rebase, pull request, squash and branch from the Commands sheet, with conflict handling (abort), plus Share chat.
 - **Changes.** The branch's diff per file, with a button to wake a sleeping sandbox and an **Open pull request** button that uses your PR description setting.
-- **Jobs.** Scheduled and webhook jobs with their last run, an enable switch, and a detail page with **Run now**, the prompt and run history. Each run links to its chat and PR.
-- **Settings.** Account, credit balance and recent usage, default agent and model, PR description style, sign out. API keys are added on desktop.
+- **MCP servers.** Connect and remove GitHub, Gmail and vendor servers (Linear, Notion, Sentry and others) for a chat. Linking an account opens the system browser for the OAuth step.
+- **Skills.** See installed skills, search the registry or pick from the suggested list, install and remove.
+- **Environment variables.** Chat-level variables.
+- **Triggers.** Scheduled and webhook jobs with their last run, an enable switch, and a detail page with **Run now**, the prompt and run history. Each run links to its chat and PR.
+- **Settings.** Account, credit balance and recent usage, default agent and model, PR description style, theme, sign out.
+- **Offline.** The last known data is cached on the device and shown when the server can't be reached.
 
-There are three tabs: Chats, Jobs and Settings.
+Things that are set up on desktop (Netlify deploys, API keys and agent credentials, repo-wide environment variables, creating or editing jobs) show a "set up on desktop" prompt with a share-link button instead of opening the mobile browser.
 
 ## App icon and splash
 
@@ -50,7 +58,7 @@ Icon and splash changes only show up in a new native build.
 - `src/components/ui.tsx` wraps the RNR pieces into the app's small kit (Button, Card, Row, Badge, EmptyState…).
 - `src/lib/theme.ts` keeps hex copies of the tokens for the few places that need a colour value rather than a class (navigation header and tab bar).
 
-The Settings screen is fully on classes; the other screens still have some `StyleSheet` layout and get converted one by one.
+Screens and components are styled with `className` only. There is no `StyleSheet`.
 
 Uniwind setup needed new native modules (`react-native-svg`, `react-native-reanimated`, `react-native-worklets`), so this version needs a **new development build**.
 
@@ -63,9 +71,22 @@ EXPO_PUBLIC_SERVER_URL=https://your-deployment.example npx expo start
 
 The server URL can also be typed on the sign-in screen.
 
-- **iOS:** Expo Go works.
-- **Android:** use a development build (`npx expo run:android` or `eas build --profile development`). The sign-in redirect uses the `background-agents://` scheme, and only a build with that scheme registered can receive it.
+- **Native builds:** the app uses native modules that Expo Go doesn't ship (reanimated 4, worklets, svg, keyboard-controller), so use a development build (`npx expo run:android`, or `eas build --profile development`). The sign-in redirect uses the `background-agents://` scheme, and only a build with that scheme registered can receive it.
 - **Web:** for UI work only. Browsers block the `Cookie` header, so API calls fail there.
+
+After changing dependencies, run `npx expo install --check`. If `node_modules` looks stale (it reports the wrong SDK), delete it and run `npm install` first.
+
+## Build
+
+```bash
+# Android APK (installs directly)
+eas build --platform android --profile preview
+
+# iOS simulator build (Mac with Xcode, no Apple Developer account needed)
+eas build --platform ios --profile ios-simulator
+```
+
+An iOS build for a real iPhone needs a paid Apple Developer account (TestFlight or ad hoc). iOS hasn't been tested yet.
 
 ## How sign-in works
 
@@ -82,35 +103,35 @@ A `401` signs you out. The token lasts 30 days, after which you sign in again.
 
 ```
 src/
-  app/                 expo-router screens
-    _layout.tsx        providers + stack
-    index.tsx          new chat (welcome view + composer); sidebar and header via components/Shell
-    triggers.tsx       scheduled and webhook jobs (settings.tsx: account and preferences)
+  app/                   expo-router screens
+    _layout.tsx          providers + stack
+    index.tsx            new chat (welcome view + composer)
     chat/[id]/index.tsx  messages, live status, composer, stop
     chat/[id]/changes.tsx  diff + open PR
     chat/[id]/env.tsx, skills.tsx  from the chat title menu
-    job/[id].tsx       job detail, run now, run history
+    triggers.tsx         scheduled and webhook jobs
+    job/[id].tsx         job detail, run now, run history
+    settings.tsx         account and preferences
     sign-in.tsx
-    auth.tsx           catches the sign-in deep link when it arrives as a link (Android)
+    auth.tsx             catches the sign-in deep link when it arrives as a link (Android)
   components/
-    rn/                React Native Reusables components (Uniwind)
-    icons.tsx          Lucide icons by name
-    ui.tsx             app kit built on rn/ (Button, Card, Row, Badge…)
+    rn/                  React Native Reusables components (Uniwind)
     Shell, AppHeader, Sidebar, SearchOverlay, Composer   the web mobile layout
-    CommandsSheet, GitDialog, BottomSheet, ChatDialogs   sheets and dialogs
-    MessageView.tsx, PickerSheet.tsx
-  global.css           Tailwind v4 + Uniwind + theme tokens
+    CommandsSheet, GitDialog, McpSheet, HelpSheet, BottomSheet, PickerSheet, ChatDialogs
+    MessageView.tsx, skeletons.tsx, icons.tsx, ui.tsx
+  global.css             Tailwind v4 + Uniwind + theme tokens
   hooks/
-    queries.ts         TanStack Query: chats, jobs, settings, repos, changes, PRs
-    useAgentStream.ts  follows the active turn, writes snapshots into the cache
+    queries.ts           TanStack Query: chats, jobs, settings, repos, changes, PRs
+    useAgentStream.ts    follows the active turn, writes snapshots into the cache
   lib/
-    api.ts             API client + session cookie
-    auth.tsx           sign-in flow + token storage
-    agentStream.ts     SSE stream with cursor reconnect and backoff (pure, tested)
-    sse.ts             SSE parser (pure, tested)
-    types.ts           API types (hand-copied from packages/common, which isn't published)
-    vendor/            agent + model lists copied from packages/common
-tests/                 node:test unit tests
+    api.ts               API client + session cookie
+    auth.tsx             sign-in flow + token storage
+    agentStream.ts, sse.ts  SSE stream with cursor reconnect (pure, tested)
+    persist.ts           query cache saved to a file for offline use
+    desktop.ts           "set up on desktop" prompt
+    types.ts             API types (hand-copied from packages/common, which isn't published)
+    vendor/              agent, model and MCP lists copied from the web app
+tests/                   node:test unit tests
 ```
 
 ## Checks
@@ -124,6 +145,7 @@ npx expo lint
 ## Not built yet
 
 - Push notifications when a turn finishes. This needs a server change to store Expo push tokens and notify on completion.
-- Attachments, plan mode, choosing a model per message, the terminal.
-- Creating or editing jobs (do that on desktop).
-- Managing API keys.
+- Attachments and the terminal.
+- Creating or editing jobs, managing API keys, Netlify deploys and repo-wide environment variables (all done on desktop).
+- Uploading skills as a zip.
+- iOS has not been built or tested.
