@@ -77,13 +77,13 @@ function Settings() {
     key: a,
     label: agentLabels[a],
     ready: agentIsReady(a, flags),
-    sublabel: agentIsReady(a, flags) ? "Ready" : "Needs an API key on the web app",
+    sublabel: agentIsReady(a, flags) ? "Ready" : "Needs an API key (add on desktop)",
   }))
   const modelItems: PickerItem[] = (agentModels[agent] ?? []).map((m) => ({
     key: m.value,
     label: m.label,
     disabled: !hasCredentialsForModel(m, flags, agent),
-    disabledReason: "Add the provider's key on the web app",
+    disabledReason: "Add the provider's key on desktop",
   }))
 
   const pull = usePullRefresh(() => Promise.all([settings.refetch(), credits.refetch(), user.refetch()]))
@@ -140,7 +140,7 @@ function Settings() {
           last
         />
       </Group>
-      <Text className="text-[13px] text-muted-foreground mx-1 mt-2">API keys and agent credentials are managed on the web app.</Text>
+      <Text className="text-[13px] text-muted-foreground mx-1 mt-2">Add API keys and agent credentials on desktop.</Text>
 
       <SectionTitle>Appearance</SectionTitle>
       <Group>

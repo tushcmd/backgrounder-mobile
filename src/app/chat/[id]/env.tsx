@@ -8,10 +8,11 @@ import { Button } from "@/components/rn/button"
 import { Input } from "@/components/rn/input"
 import { Text } from "@/components/rn/text"
 import { SignedIn } from "@/components/signed-in"
-import { Centered, EmptyState } from "@/components/ui"
+import { EmptyState } from "@/components/ui"
 import { useApi } from "@/lib/auth"
 import { success } from "@/lib/haptics"
 import { PAGE, cn } from "@/lib/utils"
+import { RowsSkeleton } from "@/components/skeletons"
 
 export default function EnvRoute() {
   return (
@@ -27,7 +28,7 @@ function EnvScreen() {
   // Secrets: dropped from memory on leaving, and never written to the disk cache.
   const env = useQuery({ queryKey: ["env", id], queryFn: () => api.getEnv(id), gcTime: 0, staleTime: Infinity })
 
-  if (env.isLoading) return <Centered />
+  if (env.isLoading) return <RowsSkeleton count={4} />
   if (!env.data) return <EmptyState icon="alert-circle" title="Couldn't load variables" body={env.error?.message} />
   return <EnvForm chatId={id} initial={env.data} />
 }
@@ -51,7 +52,7 @@ function EnvForm({ chatId, initial }: { chatId: string; initial: Record<string, 
   return (
     <KeyboardAvoidingView className="flex-1" behavior="padding">
       <ScrollView contentContainerClassName={cn(PAGE, "gap-3 p-4")} keyboardShouldPersistTaps="handled">
-        <Text className="text-sm text-muted-foreground">Variables for this chat&apos;s sandbox. Repository-wide ones are managed on the web app.</Text>
+        <Text className="text-sm text-muted-foreground">Variables for this chat&apos;s sandbox. Repository-wide ones are managed on desktop.</Text>
         {rows.map((r) => (
           <View key={r.n} className="flex-row items-center gap-2">
             <Input value={r.key} onChangeText={(key) => edit(r.n, { key })} placeholder="KEY" autoCapitalize="characters" autoCorrect={false} className="flex-1" />

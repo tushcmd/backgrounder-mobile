@@ -65,14 +65,14 @@ export function Composer({
 
   const agentItems: PickerItem[] = ALL_AGENTS.filter((a) => a !== "eliza" || settings.data?.settings.elizaEnabled).map((a) => {
     const ready = agentIsReady(a, flags)
-    return { key: a, label: agentLabels[a], ready, disabled: !ready, disabledReason: "Add an API key on the web app" }
+    return { key: a, label: agentLabels[a], ready, disabled: !ready, disabledReason: "Add an API key on desktop" }
   })
   const modelItems: PickerItem[] = known
     ? (agentModels[known] ?? []).map((m) => ({
         key: m.value,
         label: m.label,
         disabled: !hasCredentialsForModel(m, flags, known),
-        disabledReason: "Add the provider's key on the web app",
+        disabledReason: "Add the provider's key on desktop",
       }))
     : []
 
@@ -98,17 +98,19 @@ export function Composer({
               chevron
             />
             <View className="flex-1" />
-            <Pressable
-              onPress={() => {
-                tap()
-                onPlanMode(!planMode)
-              }}
-              disabled={locked}
-              accessibilityLabel={planMode ? "Plan mode on" : "Edit mode"}
-              className={cn("size-9 items-center justify-center rounded-md active:bg-accent", locked && "opacity-40")}
-            >
-              <Glyph name={planMode ? "list-checks" : "pencil"} className={cn("size-4", planMode ? "text-primary" : "text-muted-foreground")} />
-            </Pressable>
+            <Chip
+              icon={planMode ? "list-checks" : "pencil"}
+              label={planMode ? "Plan" : "Edit"}
+              fixed
+              onPress={
+                locked
+                  ? undefined
+                  : () => {
+                      tap()
+                      onPlanMode(!planMode)
+                    }
+              }
+            />
             <Pressable
               onPress={onStop ?? onSend}
               disabled={onStop ? stopping : !canSend}

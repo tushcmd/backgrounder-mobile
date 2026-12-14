@@ -1,6 +1,6 @@
 import { router } from "expo-router"
 import { FlatList, Pressable, View } from "react-native"
-import { Centered, EmptyState, refreshControl, RunStatusBadge, StaleBanner, Text } from "@/components/ui"
+import { EmptyState, refreshControl, RunStatusBadge, StaleBanner, Text } from "@/components/ui"
 import { Glyph } from "@/components/icons"
 import { SignedIn } from "@/components/signed-in"
 import { Switch } from "@/components/rn/switch"
@@ -11,6 +11,7 @@ import type { ScheduledJob } from "@/lib/types"
 import { NEW_REPOSITORY } from "@/lib/types"
 import { PAGE, cn } from "@/lib/utils"
 import { agentLabels, isAgent } from "@/lib/vendor/agents"
+import { RowsSkeleton } from "@/components/skeletons"
 
 export default function TriggersScreen() {
   return (
@@ -24,7 +25,7 @@ function Triggers() {
   const { data, isLoading, refetch, error, dataUpdatedAt } = useJobs()
   const pull = usePullRefresh(refetch)
 
-  if (isLoading) return <Centered />
+  if (isLoading) return <RowsSkeleton />
 
   return (
     <>
@@ -40,7 +41,7 @@ function Triggers() {
         <EmptyState
           icon={error ? "alert-circle" : "clock"}
           title={error ? "Couldn't load triggers" : "No triggers yet"}
-          body={error ? error.message : "Create scheduled or webhook-triggered jobs on the web app. They'll show up here."}
+          body={error ? error.message : "Create scheduled or webhook-triggered jobs on desktop. They'll show up here."}
         />
       }
     />

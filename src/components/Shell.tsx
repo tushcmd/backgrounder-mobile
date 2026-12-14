@@ -43,6 +43,7 @@ export function Shell({ chat, onCommands, children }: { chat?: ChatSummary; onCo
         onSearch={() => setSearch(true)}
         currentChatId={chat?.id}
         onCurrentDeleted={openNewChat}
+        onHelp={() => setHelp(true)}
       />
       <SearchOverlay visible={search} onClose={() => setSearch(false)} />
       <HelpSheet visible={help} onClose={() => setHelp(false)} />

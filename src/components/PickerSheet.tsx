@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react"
-import { ActivityIndicator, FlatList, Pressable, View } from "react-native"
+import { FlatList, Pressable, View } from "react-native"
 import { BottomSheet } from "@/components/BottomSheet"
 import { Glyph } from "@/components/icons"
 import { Input } from "@/components/rn/input"
 import { Text } from "@/components/rn/text"
 import { cn } from "@/lib/utils"
+import { PickerSkeleton } from "@/components/skeletons"
 
 export interface PickerItem {
   key: string
@@ -111,7 +112,7 @@ export function PickerSheet({
               </Pressable>
             )
           }}
-          ListFooterComponent={loading ? <ActivityIndicator className="p-4" /> : undefined}
+          ListFooterComponent={loading ? <PickerSkeleton /> : undefined}
           ListEmptyComponent={
             loading ? undefined : (
               <Text className={cn("mt-8 px-6 text-center", error ? "text-destructive" : "text-muted-foreground")}>

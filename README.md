@@ -14,7 +14,7 @@ It talks to an existing background-agents deployment (the Next.js `web` package)
 - **New chat.** Pick a repo (or a new repository), base branch, agent and model, write the first prompt and start. It starts from your saved defaults, and greys out agents or models with no API key.
 - **Changes.** The branch's diff per file, with a button to wake a sleeping sandbox and an **Open pull request** button that uses your PR description setting.
 - **Jobs.** Scheduled and webhook jobs with their last run, an enable switch, and a detail page with **Run now**, the prompt and run history. Each run links to its chat and PR.
-- **Settings.** Account, credit balance and recent usage, default agent and model, PR description style, sign out. API keys are still managed on the web app.
+- **Settings.** Account, credit balance and recent usage, default agent and model, PR description style, sign out. API keys are added on desktop.
 
 There are three tabs: Chats, Jobs and Settings.
 
@@ -117,5 +117,5 @@ npx expo lint
 
 - Push notifications when a turn finishes. This needs a server change to store Expo push tokens and notify on completion.
 - Attachments, plan mode, choosing a model per message, the terminal.
-- Creating or editing jobs (do that on the web app).
+- Creating or editing jobs (do that on desktop).
 - Managing API keys.

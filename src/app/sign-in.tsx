@@ -1,7 +1,7 @@
 import Constants, { ExecutionEnvironment } from "expo-constants"
 import { Redirect } from "expo-router"
 import { useState } from "react"
-import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, View } from "react-native"
+import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, Platform, View } from "react-native"
 import { SafeAreaView } from "@/components/safe-area"
 import { Glyph } from "@/components/icons"
 import { Input } from "@/components/rn/input"
@@ -69,6 +69,13 @@ export default function SignIn() {
             )}
           </Button>
           {error ? <Text className="text-sm text-destructive">{error}</Text> : null}
+          <Text className="mt-2 text-center text-xs text-muted-foreground">
+            {"By signing in you agree to our "}
+            <Text className="text-xs text-foreground underline" onPress={() => void Linking.openURL("https://backgrounder.dev/privacy")}>
+              Privacy Policy
+            </Text>
+            .
+          </Text>
         </View>
 
         {ANDROID_EXPO_GO ? (

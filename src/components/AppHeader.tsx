@@ -12,6 +12,7 @@ import { useSettings } from "@/hooks/queries"
 import { useMenuInsets } from "@/hooks/useMenuInsets"
 import { useApi } from "@/lib/auth"
 import { chatTitle } from "@/lib/chat-tree"
+import { desktopOnly } from "@/lib/desktop"
 import { NEW_REPOSITORY, type ChatSummary } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -66,8 +67,8 @@ export function AppHeader({
                 ) : null}
                 {chat.sandboxId ? <MenuItem icon="file-diff" label="View changes" onPress={() => go("/chat/[id]/changes")} /> : null}
                 {hasRepo ? (
-                  // Netlify needs its own OAuth flow, so this hands off to the web chat.
-                  <MenuItem icon="rocket" label="Deploy to Netlify" onPress={() => void Linking.openURL(`${api.baseUrl}/chat/${chat.id}`)} />
+                  // Netlify's OAuth flow is a desktop task; share the link instead of opening the mobile browser.
+                  <MenuItem icon="rocket" label="Deploy to Netlify" onPress={() => desktopOnly("Deploy to Netlify", `${api.baseUrl}/chat/${chat.id}`)} />
                 ) : null}
                 <MenuItem icon="variable" label="Environment variables" onPress={() => go("/chat/[id]/env")} />
                 {hasRepo ? <MenuItem icon="zap" label="Skills" onPress={() => go("/chat/[id]/skills")} /> : null}
