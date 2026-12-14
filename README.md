@@ -5,6 +5,14 @@ An Expo (SDK 58) client for [background-agents](https://github.com/jamesmurdza/b
 It talks to an existing background-agents deployment (the Next.js `web` package) over its API. **No server changes are needed.**
 
 ## What works
+![Demo: start an agent, watch it work, review the changes](docs/images/demo.gif)
+
+<p align="center">
+  <img src="docs/images/new-chat.jpg" width="23%" alt="New chat" />
+  <img src="docs/images/chat.jpg" width="23%" alt="Chat with live agent output" />
+  <img src="docs/images/changes.jpg" width="23%" alt="Changes and Open pull request" />
+  <img src="docs/images/chat-list.jpg" width="23%" alt="Sidebar with chat list" />
+</p>
 
 - **Sign in with GitHub.** Reuses the server's desktop sign-in flow.
 - **Chat list.** Pinned chats first, a "Running" badge, pull to refresh.
