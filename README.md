@@ -4,6 +4,8 @@ An Expo (SDK 58) client for [background-agents](https://github.com/jamesmurdza/b
 
 It talks to an existing background-agents deployment (the Next.js `web` package) over its API. **No server changes are needed.**
 
+**Pre-release:** [v0.1.0](https://github.com/tushcmd/backgrounder-mobile/releases/tag/v0.1.0) — an Android APK and an iOS Simulator build.
+
 ## What works
 ![Demo: start an agent, watch it work, review the changes](docs/images/demo-15fps.gif)
 
