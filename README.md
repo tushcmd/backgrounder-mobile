@@ -7,7 +7,9 @@ It talks to an existing background-agents deployment (the Next.js `web` package)
 **Pre-release:** [v0.1.0](https://github.com/tushcmd/backgrounder-mobile/releases/tag/v0.1.0) — an Android APK and an iOS Simulator build.
 
 ## What works
-![Demo: start an agent, watch it work, review the changes](docs/images/demo-15fps.gif)
+<p align="center">
+  <img src="docs/images/demo-15fps.gif" width="23%" alt="Demo: start an agent, watch it work, review the changes" />
+</p>
 
 <p align="center">
   <img src="docs/images/new-chat.jpg" width="23%" alt="New chat" />
