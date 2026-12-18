@@ -21,6 +21,18 @@ jobs:
           node-version: 22
           cache: npm
 
+      # Expo SDK 58 pulls a Swift package that needs Swift tools 6.2, which ships
+      # with Xcode 26. The runner's default (Xcode 16.4, Swift 6.1) fails with
+      # "package 'apple' is using Swift tools version 6.2.0".
+      - name: Select the newest Xcode 26
+        run: |
+          ls -d /Applications/Xcode_*.app
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1)
+          if [ -z "$XC" ]; then echo "No Xcode 26 on this runner image" >&2; exit 1; fi
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+          swift --version
+
       - run: npm ci
 
       - name: Generate the native iOS project
