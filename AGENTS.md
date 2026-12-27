@@ -39,3 +39,68 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+# This project: Backgrounder (mobile)
+
+An Expo SDK 58 client for the web app in `jamesmurdza/background-agents` (Next.js, `packages/web`). It talks to a deployed server over its API. **No server changes are needed or assumed.** Read `README.md` for the feature list and layout.
+
+## Stack and conventions
+
+- TypeScript strict, expo-router (`src/app`), TanStack Query (persisted to a file for offline use), expo-secure-store, SSE through `expo/fetch`, react-native-keyboard-controller, lucide icons.
+- **Styling: Uniwind with `className` only. Never use `StyleSheet`.** `className` works on React Native core components; wrap third-party components with `withUniwind`.
+- **Components: React Native Reusables** in `src/components/rn`, copied from its Uniwind registry (`npx @react-native-reusables/cli@latest add <name>`). Check the copy for `StyleSheet` and fix imports to `@/components/rn/` and `@/lib/`. Keep their MIT notice in `NOTICE`.
+- Icons go through `<Glyph name="..." />` in `src/components/icons.tsx`; add a name there to use a new Lucide icon.
+- Loading states use skeletons from `src/components/skeletons.tsx`, not spinners. Spinners stay only on buttons and the "agent running" indicator.
+- Layout follows the web app's mobile layout (header, slide-in sidebar, composer). There are no tabs. When unsure how something should look or behave, read the web code and match it.
+- Haptics and storage go through `src/lib/haptics.ts` and `src/lib/storage.ts`.
+
+## Talking to the server
+
+- Auth is a NextAuth session token sent as a cookie header (`src/lib/api.ts`, `src/lib/auth.tsx`). Requests use `credentials: "omit"`. A 401 signs the user out.
+- Live output is an SSE stream with cursor reconnects (`src/lib/agentStream.ts`, `sse.ts`). The server closes it about every 4 minutes on purpose.
+- Types in `src/lib/types.ts` and the lists in `src/lib/vendor/` are hand-copied from the web repo's unpublished packages. Keep them in sync with the web code, and never invent endpoints. Check the route in `packages/web/app/api` first.
+
+## Licensing
+
+The project is Apache-2.0. Files adapted from `jamesmurdza/background-agents` (Apache-2.0) are listed in `NOTICE` and carry a short header. If you copy more code from the web repo, add it to `NOTICE` and put the same header on it.
+
+## Things that are deliberately not in the app
+
+- **Desktop-only setup:** Netlify deploys, API keys and agent credentials, repository-wide environment variables, and creating or editing scheduled jobs. The app uses `desktopOnly()` in `src/lib/desktop.ts` to show a "set up on desktop" prompt with a share-link button. Don't open the mobile browser for these.
+- **Payments and credit purchases:** left out because of Apple's in-app purchase rules.
+- Attachments, the terminal, skill zip upload and push notifications are not built yet. Push notifications depend on a server change that is still in review.
+
+## Do not change without asking
+
+- The URL scheme `background-agents://`. The server's sign-in redirect uses it.
+- The bundle identifiers (`dev.tushdev.backgroundagents`) and the Expo slug. They tie the app to its EAS project and, later, to the app stores.
+- `EXPO_PUBLIC_SERVER_URL` handling. It comes from the EAS build environment and can also be typed on the sign-in screen.
+
+## Checks and dependencies
+
+```bash
+npm run typecheck && npm test && npx expo lint
+```
+
+- All three must pass before a task is done. Tests are `node:test` files in `tests/` for the pure logic.
+- After changing dependencies, run `npx expo install --check`. If it reports packages from the wrong SDK, `node_modules` is stale: delete it and run `npm install` first. Don't use `--force` or `--legacy-peer-deps`.
+- iOS has never been built or run on a device. Don't claim iOS behavior works without testing it.
+
+## Builds
+
+```bash
+eas build --platform android --profile preview        # APK
+eas build --platform ios --profile ios-simulator      # simulator build, no Apple account
+```
+
+A real iPhone build needs a paid Apple Developer account. The "iOS IPA (unsigned)" GitHub Actions workflow builds an unsigned `.ipa` for sideloading, and it has had build errors.
+
+## Git commits and pull requests
+
+- Never mention the AI agent in commit messages or PR descriptions. No `Co-Authored-By` lines, no session links, no "Generated with ..." footers.
+- Commit as the repository owner:
+  `git config user.name "Muturi David"` and
+  `git config user.email "78159338+tushcmd@users.noreply.github.com"`
+- Write a short summary line, then one short paragraph explaining why. No trailers.
+- Make small, reviewable commits on a feature branch. Never commit to `main`.
+- Push only when the owner explicitly asks.
