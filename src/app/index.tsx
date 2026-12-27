@@ -1,5 +1,6 @@
 // The web app's welcome view: the app opens on an empty chat with the composer.
 
+import { useAttachments } from "@/hooks/useAttachments"
 import { useMemo, useState } from "react"
 import { Alert, View } from "react-native"
 import { Chip, Composer } from "@/components/Composer"
@@ -30,6 +31,7 @@ function NewChat() {
   const [choice, setChoice] = useState<{ agent: Agent; model: string } | null>(null)
   const [planMode, setPlanMode] = useState(false)
   const [prompt, setPrompt] = useState("")
+  const attach = useAttachments()
 
   const repos = useRepos(true)
   const hasRepo = repo !== NEW_REPOSITORY
@@ -59,15 +61,16 @@ function NewChat() {
     setBaseBranch(key === NEW_REPOSITORY ? null : allRepos.find((r) => r.full_name === key)?.default_branch ?? "main")
   }
 
-  const canSend = !!agent && !!model && !!prompt.trim() && !create.isPending
+  const canSend = !!agent && !!model && (!!prompt.trim() || attach.items.length > 0) && !create.isPending
   const send = () => {
     if (!agent || !model) return
     success()
     create.mutate(
-      { body: { repo, baseBranch: baseBranch ?? undefined, agent, model, planModeEnabled: planMode }, prompt: prompt.trim() },
+      { body: { repo, baseBranch: baseBranch ?? undefined, agent, model, planModeEnabled: planMode }, prompt: prompt.trim(), files: attach.items },
       {
         onSuccess: (chatId) => {
           setPrompt("")
+          attach.clear()
           openChat(chatId)
         },
         onError: (e) => Alert.alert("Couldn't start the chat", e.message),
@@ -83,6 +86,9 @@ function NewChat() {
       <Composer
         value={prompt}
         onChangeText={setPrompt}
+        attachments={attach.items}
+        onAttach={attach.choose}
+        onRemoveAttachment={attach.remove}
         placeholder="Describe a task…"
         onSend={send}
         canSend={canSend}

@@ -12,6 +12,7 @@ import { Text } from "@/components/rn/text"
 import { Shell } from "@/components/Shell"
 import { SignedIn } from "@/components/signed-in"
 import { chatKey, useChat, useSendMessage, useStopAgent, useUpdateChat } from "@/hooks/queries"
+import { useAttachments } from "@/hooks/useAttachments"
 import { useAgentStream } from "@/hooks/useAgentStream"
 import { useApi } from "@/lib/auth"
 import { phaseLabel } from "@/lib/format"
@@ -41,6 +42,7 @@ function ChatScreen({ id }: { id: string }) {
   const stop = useStopAgent(id)
   const update = useUpdateChat()
   const [draft, setDraft] = useState("")
+  const attach = useAttachments()
   const [commands, setCommands] = useState(false)
   const [git, setGit] = useState<GitCommand | null>(null)
   // Newest first in an inverted list: it opens at the latest message and stays
@@ -76,12 +78,15 @@ function ChatScreen({ id }: { id: string }) {
 
   const onSend = () => {
     const text = draft.trim()
-    if (!text) return
+    const files = attach.items
+    if (!text && !files.length) return
     success()
     setDraft("")
-    send.mutate(text, {
+    attach.clear()
+    send.mutate({ text, files }, {
       onError: (e) => {
         setDraft(text)
+        attach.restore(files)
         Alert.alert("Couldn't send", e.message)
       },
     })
@@ -144,6 +149,9 @@ function ChatScreen({ id }: { id: string }) {
       <Composer
         value={draft}
         onChangeText={setDraft}
+        attachments={attach.items}
+        onAttach={attach.choose}
+        onRemoveAttachment={attach.remove}
         placeholder={running ? "Agent is working…" : "Ask the agent…"}
         onSend={onSend}
         canSend={!running && !send.isPending && !!draft.trim()}

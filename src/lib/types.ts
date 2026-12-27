@@ -28,6 +28,8 @@ export interface Message {
   contentBlocks?: ContentBlock[] | null
   agent?: string | null
   model?: string | null
+  /** Paths in the sandbox of files attached to a user message (just the names until the server answers). */
+  uploadedFiles?: string[]
 }
 
 /** GET /api/chats → { chats: ChatSummary[] } */
