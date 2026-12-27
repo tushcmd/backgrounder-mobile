@@ -112,7 +112,7 @@ export function Sidebar({
           >
             <SafeAreaView edges={["top", "bottom"]} className="flex-1">
               <View className="flex-row items-center justify-between px-4 py-2">
-                <Text className="text-base font-semibold">Background Agents</Text>
+                <Text className="text-base font-semibold">Backgrounder</Text>
                 <IconButton icon="x" label="Close menu" className="text-muted-foreground" onPress={onClose} />
               </View>
 
