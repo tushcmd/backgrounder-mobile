@@ -160,6 +160,15 @@ export class ApiClient {
     return this.request(`/api/chats/${encodeURIComponent(chatId)}`, { method: "PATCH", body: JSON.stringify(patch) })
   }
 
+  /** A short title for a chat from its first prompt (an LLM on the server, or a truncated prompt). */
+  async suggestChatName(prompt: string): Promise<string | null> {
+    const { name } = await this.request<{ name?: string | null }>("/api/chat/suggest-name", {
+      method: "POST",
+      body: JSON.stringify({ prompt }),
+    })
+    return name?.trim() || null
+  }
+
   /** Also removes branched child chats; the caller cleans up their sandboxes. */
   deleteChat(chatId: string): Promise<{ deletedChatIds: string[]; sandboxIdsToCleanup: string[] }> {
     return this.request(`/api/chats/${encodeURIComponent(chatId)}`, { method: "DELETE" })
