@@ -113,6 +113,23 @@ export function useStopAgent(chatId: string) {
   })
 }
 
+/**
+ * Gives a new chat a title from its first prompt, like the web app: the server
+ * suggests one, we save it as the chat's displayName. A nice-to-have, so any
+ * failure is ignored and the chat just stays untitled.
+ */
+async function nameChat(api: ApiClient, queryClient: QueryClient, chatId: string, prompt: string) {
+  try {
+    const name = await api.suggestChatName(prompt)
+    if (!name) return
+    await api.updateChat(chatId, { displayName: name })
+    queryClient.setQueryData<ChatSummary[]>(chatsKey, (list) => list?.map((c) => (c.id === chatId ? { ...c, displayName: name } : c)))
+    queryClient.setQueryData<ChatDetail>(chatKey(chatId), (c) => (c ? { ...c, displayName: name } : c))
+  } catch {
+    // ignore
+  }
+}
+
 /** Creates a chat, seeds the cache with it and sends the first prompt. Resolves to the chat id. */
 export function useCreateChat() {
   const api = useApi()
@@ -122,6 +139,7 @@ export function useCreateChat() {
       const chat = await api.createChat(body)
       queryClient.setQueryData<ChatDetail>(chatKey(chat.id), { ...chat, messages: [] })
       await sendPrompt(api, queryClient, chat.id, prompt)
+      void nameChat(api, queryClient, chat.id, prompt)
       return chat.id
     },
     onSettled: () => void queryClient.invalidateQueries({ queryKey: chatsKey }),
