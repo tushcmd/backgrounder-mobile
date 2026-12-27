@@ -1,3 +1,5 @@
+// Adapted from jamesmurdza/background-agents (Apache-2.0).
+// Copyright 2026 James Murdza and Daytona Platforms Inc. Modified by Muturi David.
 // MCP integrations offered in the connect sheet. Copied from the web app's
 // packages/mcp/src/vendors/list.ts (not published as a package); keep in sync.
 

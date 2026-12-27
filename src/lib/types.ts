@@ -1,3 +1,5 @@
+// Adapted from jamesmurdza/background-agents (Apache-2.0).
+// Copyright 2026 James Murdza and Daytona Platforms Inc. Modified by Muturi David.
 // Shapes returned by the background-agents web API (packages/web/app/api).
 // Mirrors packages/common/src/types.ts and the route response types; that
 // package isn't published, so keep these in sync by hand.

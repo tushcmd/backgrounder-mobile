@@ -1,3 +1,5 @@
+// Adapted from jamesmurdza/background-agents (Apache-2.0).
+// Copyright 2026 James Murdza and Daytona Platforms Inc. Modified by Muturi David.
 // Ported from the web app (packages/web/lib/chat-tree.ts) so the sidebar shows
 // the same chats, in the same tree, under the same filters.
 

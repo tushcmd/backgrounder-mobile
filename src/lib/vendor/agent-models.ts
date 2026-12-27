@@ -1,3 +1,5 @@
+// Adapted from jamesmurdza/background-agents (Apache-2.0).
+// Copyright 2026 James Murdza and Daytona Platforms Inc. Modified by Muturi David.
 // Copied verbatim from jamesmurdza/background-agents packages/common/src/agent-models.ts
 // (that package is not published). Re-copy when the web app adds models.
 
