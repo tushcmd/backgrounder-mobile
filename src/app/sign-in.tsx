@@ -44,7 +44,7 @@ export default function SignIn() {
         <View className="items-center">
           <Image source={require("../../assets/splash-icon.png")} className="size-28 dark:hidden" resizeMode="contain" />
           <Image source={require("../../assets/splash-icon-dark.png")} className="hidden size-28 dark:flex" resizeMode="contain" />
-          <Text className="mt-2 text-2xl font-bold">Background Agents</Text>
+          <Text className="mt-2 text-2xl font-bold">Backgrounder</Text>
           <Text className="mt-1 text-center text-sm text-muted-foreground">Check on your coding agents from your phone.</Text>
         </View>
 

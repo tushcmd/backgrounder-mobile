@@ -171,7 +171,7 @@ function Settings() {
         <Row label="Sign out" icon="log-out" destructive onPress={() => setConfirmingSignOut(true)} last />
       </Group>
 
-      <Text className="text-[13px] text-muted-foreground mt-8 text-center">Background Agents mobile {Constants.expoConfig?.version ?? ""}</Text>
+      <Text className="text-[13px] text-muted-foreground mt-8 text-center">Backgrounder {Constants.expoConfig?.version ?? ""}</Text>
 
       <PickerSheet
         visible={picker === "agent"}

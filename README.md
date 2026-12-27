@@ -1,4 +1,4 @@
-# Background Agents — mobile
+# Backgrounder (mobile)
 
 An Expo (SDK 58) client for [background-agents](https://github.com/jamesmurdza/background-agents). Check on your coding agents, watch them work live, send follow-ups and stop runs from your phone.
 

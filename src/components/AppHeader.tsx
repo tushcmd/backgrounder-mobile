@@ -78,7 +78,7 @@ export function AppHeader({
             </DropdownMenu>
           ) : (
             <Text numberOfLines={1} className="text-base font-semibold">
-              Background Agents
+              Backgrounder
             </Text>
           )}
         </View>
