@@ -153,3 +153,7 @@ npx expo lint
 - Creating or editing jobs, managing API keys, Netlify deploys and repo-wide environment variables (all done on desktop).
 - Uploading skills as a zip.
 - iOS has not been built or tested.
+
+## License
+
+Apache-2.0, see [LICENSE](LICENSE). Code adapted from [background-agents](https://github.com/jamesmurdza/background-agents) (Apache-2.0) and [React Native Reusables](https://github.com/founded-labs/react-native-reusables) (MIT) is listed in [NOTICE](NOTICE).

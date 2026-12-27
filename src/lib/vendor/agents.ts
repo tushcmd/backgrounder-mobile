@@ -1,3 +1,5 @@
+// Adapted from jamesmurdza/background-agents (Apache-2.0).
+// Copyright 2026 James Murdza and Daytona Platforms Inc. Modified by Muturi David.
 // Subset of jamesmurdza/background-agents packages/common/src/agents.ts:
 // the agent list, labels, credential flags and the "can this user run this
 // model?" check, ported as-is so the pickers lock the same models the web does.
