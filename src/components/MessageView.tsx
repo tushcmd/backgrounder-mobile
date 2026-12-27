@@ -44,10 +44,24 @@ export const MessageView = memo(function MessageView({
 
   if (message.role === "user") {
     return (
-      <View className="max-w-[85%] self-end rounded-2xl bg-muted px-3.5 py-2.5">
-        <Text className="text-[15px] leading-[21px]" selectable>
-          {message.content}
-        </Text>
+      <View className="max-w-[85%] gap-2 self-end rounded-2xl bg-muted px-3.5 py-2.5">
+        {message.uploadedFiles?.length ? (
+          <View className="flex-row flex-wrap gap-1.5">
+            {message.uploadedFiles.map((path, i) => (
+              <View key={`${path}-${i}`} className="max-w-full flex-row items-center gap-1.5 rounded-md bg-background/60 px-2 py-1">
+                <Glyph name="file-text" className="size-3.5 text-muted-foreground" />
+                <Text numberOfLines={1} className="shrink text-xs">
+                  {path.split("/").pop()}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+        {message.content ? (
+          <Text className="text-[15px] leading-[21px]" selectable>
+            {message.content}
+          </Text>
+        ) : null}
       </View>
     )
   }

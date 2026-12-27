@@ -1,3 +1,4 @@
+import type { Attachment } from "./attachments"
 import type {
   ChangesResponse,
   ChatDetail,
@@ -96,7 +97,8 @@ export class ApiClient {
         credentials: "omit",
         headers: {
           ...this.headers,
-          ...(init.body ? { "Content-Type": "application/json" } : {}),
+          // FormData sets its own Content-Type, with the multipart boundary.
+          ...(typeof init.body === "string" ? { "Content-Type": "application/json" } : {}),
           ...(init.headers as Record<string, string> | undefined),
         },
       })
@@ -125,11 +127,23 @@ export class ApiClient {
     return this.request<ChatDetail>(`/api/chats/${encodeURIComponent(chatId)}`)
   }
 
-  sendMessage(chatId: string, payload: SendMessagePayload): Promise<SendMessageResponse> {
-    return this.request<SendMessageResponse>(`/api/chats/${encodeURIComponent(chatId)}/messages`, {
-      method: "POST",
-      body: JSON.stringify(payload),
-    })
+  /** With files, sends multipart: the JSON as `payload` and each file as `file-<n>`, like the web app. */
+  async sendMessage(chatId: string, payload: SendMessagePayload, files: Attachment[] = []): Promise<SendMessageResponse> {
+    let body: string | FormData
+    if (files.length) {
+      const form = new FormData()
+      form.append("payload", JSON.stringify(payload))
+      files.forEach((f, i) => form.append(`file-${i}`, { uri: f.uri, name: f.name, type: f.mimeType } as unknown as Blob))
+      body = form
+    } else {
+      body = JSON.stringify(payload)
+    }
+    try {
+      return await this.request<SendMessageResponse>(`/api/chats/${encodeURIComponent(chatId)}/messages`, { method: "POST", body })
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 413) throw new ApiError(413, "Those files are too large to send. The limit is 4 MB in total.")
+      throw e
+    }
   }
 
   stopAgent(body: { chatId: string; backgroundSessionId: string; assistantMessageId: string }) {

@@ -1,3 +1,4 @@
+import type { Attachment } from "@/lib/attachments"
 import type { QueryClient } from "@tanstack/react-query"
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import * as Crypto from "expo-crypto"
@@ -39,7 +40,7 @@ export function useChat(chatId: string) {
  * empty assistant bubble straight away (same ids the server will persist),
  * then marks the assistant message active so useAgentStream follows it.
  */
-async function sendPrompt(api: ApiClient, queryClient: QueryClient, chatId: string, text: string) {
+async function sendPrompt(api: ApiClient, queryClient: QueryClient, chatId: string, text: string, files: Attachment[] = []) {
   const chat = queryClient.getQueryData<ChatDetail>(chatKey(chatId))
   if (!chat) throw new Error("Chat not loaded")
   if (!chat.model) throw new Error("This chat has no model set. Pick a model first.")
@@ -50,7 +51,7 @@ async function sendPrompt(api: ApiClient, queryClient: QueryClient, chatId: stri
   const timestamp = Date.now()
 
   const optimistic: Message[] = [
-    { id: userMessageId, role: "user", content: text, timestamp },
+    { id: userMessageId, role: "user", content: text, timestamp, uploadedFiles: files.length ? files.map((f) => f.name) : undefined },
     { id: assistantMessageId, role: "assistant", content: "", timestamp: timestamp + 1 },
   ]
   queryClient.setQueryData<ChatDetail>(chatKey(chatId), (c) =>
@@ -58,15 +59,19 @@ async function sendPrompt(api: ApiClient, queryClient: QueryClient, chatId: stri
   )
 
   try {
-    const res = await api.sendMessage(chatId, {
-      message: text,
-      agent: chat.agent,
-      model: chat.model,
-      userMessageId,
-      assistantMessageId,
-      timestamp,
-      planMode: chat.planModeEnabled || undefined,
-    })
+    const res = await api.sendMessage(
+      chatId,
+      {
+        message: text,
+        agent: chat.agent,
+        model: chat.model,
+        userMessageId,
+        assistantMessageId,
+        timestamp,
+        planMode: chat.planModeEnabled || undefined,
+      },
+      files
+    )
     queryClient.setQueryData<ChatDetail>(chatKey(chatId), (c) =>
       c
         ? {
@@ -91,7 +96,7 @@ export function useSendMessage(chatId: string) {
   const api = useApi()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (text: string) => sendPrompt(api, queryClient, chatId, text),
+    mutationFn: ({ text, files }: { text: string; files?: Attachment[] }) => sendPrompt(api, queryClient, chatId, text, files),
     onSettled: () => void queryClient.invalidateQueries({ queryKey: chatsKey }),
   })
 }
@@ -135,11 +140,13 @@ export function useCreateChat() {
   const api = useApi()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ body, prompt }: { body: CreateChatBody; prompt: string }) => {
+    mutationFn: async ({ body, prompt, files }: { body: CreateChatBody; prompt: string; files?: Attachment[] }) => {
       const chat = await api.createChat(body)
       queryClient.setQueryData<ChatDetail>(chatKey(chat.id), { ...chat, messages: [] })
-      await sendPrompt(api, queryClient, chat.id, prompt)
-      void nameChat(api, queryClient, chat.id, prompt)
+      await sendPrompt(api, queryClient, chat.id, prompt, files)
+      // A file-only first message is named after its files, like the web app.
+      const titlePrompt = prompt || files?.map((f) => f.name).join(", ")
+      if (titlePrompt) void nameChat(api, queryClient, chat.id, titlePrompt)
       return chat.id
     },
     onSettled: () => void queryClient.invalidateQueries({ queryKey: chatsKey }),

@@ -1,8 +1,9 @@
 // The web app's mobile composer: a bordered card with the prompt, then a row of
 // repo / branch / MCP chips and a row with agent, model, mode and send.
 
+import type { Attachment } from "@/lib/attachments"
 import { useState } from "react"
-import { ActivityIndicator, Pressable, View } from "react-native"
+import { ActivityIndicator, Pressable, ScrollView, View } from "react-native"
 import { Glyph, type IconName } from "@/components/icons"
 import { PickerSheet, type PickerItem } from "@/components/PickerSheet"
 import { Input } from "@/components/rn/input"
@@ -39,6 +40,9 @@ export function Composer({
   planMode,
   onPlanMode,
   locked,
+  attachments = [],
+  onAttach,
+  onRemoveAttachment,
 }: {
   value: string
   onChangeText: (v: string) => void
@@ -57,6 +61,10 @@ export function Composer({
   onPlanMode: (on: boolean) => void
   /** Agent, model and mode can't change mid-turn. */
   locked?: boolean
+  attachments?: Attachment[]
+  /** Opens the Photos / Files chooser. Omit to hide the paperclip. */
+  onAttach?: () => void
+  onRemoveAttachment?: (uri: string) => void
 }) {
   const settings = useSettings()
   const flags = settings.data?.credentialFlags
@@ -88,8 +96,28 @@ export function Composer({
             textAlignVertical="top"
             className="h-auto max-h-[140px] min-h-[52px] border-0 bg-transparent px-3 py-2.5 text-base shadow-none dark:bg-transparent"
           />
+          {attachments.length ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-1.5 px-2 pb-1.5">
+              {attachments.map((a) => (
+                <View key={a.uri} className="h-8 max-w-[200px] flex-row items-center gap-1.5 rounded-md bg-muted pl-2 pr-1">
+                  <Glyph name="file-text" className="size-3.5 text-muted-foreground" />
+                  <Text numberOfLines={1} className="shrink text-xs">
+                    {a.name}
+                  </Text>
+                  <Pressable onPress={() => onRemoveAttachment?.(a.uri)} accessibilityLabel={`Remove ${a.name}`} className="size-6 items-center justify-center rounded active:bg-accent">
+                    <Glyph name="x" className="size-3.5 text-muted-foreground" />
+                  </Pressable>
+                </View>
+              ))}
+            </ScrollView>
+          ) : null}
           <View className="flex-row items-center gap-1 px-2 pb-1">{chips}</View>
           <View className="flex-row items-center gap-1 border-t border-border/50 px-2 py-1.5">
+            {onAttach && !onStop ? (
+              <Pressable onPress={onAttach} accessibilityLabel="Attach files" className="size-9 items-center justify-center rounded-md active:bg-accent">
+                <Glyph name="paperclip" className="size-4 text-muted-foreground" />
+              </Pressable>
+            ) : null}
             <Chip icon="cpu" label={known ? agentLabels[known] : agent ?? "Agent"} onPress={locked ? undefined : () => setSheet("agent")} chevron />
             <Chip
               icon="layers"

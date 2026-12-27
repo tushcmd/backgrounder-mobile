@@ -26,6 +26,7 @@ The app follows the web app's mobile layout: a header with a menu button, a slid
 - **Chat view.** Markdown replies and collapsible tool calls, with the output shown on tap.
 - **Live output.** Follows the running agent turn over Server-Sent Events and reconnects from the last cursor. The server closes the stream on purpose every ~4 minutes, and the app also reconnects when it returns from the background.
 - **Composer.** Repo and branch, an Edit/Plan switch, MCP, and agent and model pickers (agents and models with no API key are greyed out). Send follow-ups with the chat's agent and model, or stop a running agent.
+- **Attachments.** Attach photos or files to a message with the paperclip, up to 20 files and 4 MB in total (the web limits). Needs a new native build for the pickers.
 - **New chat.** Pick a repo (or a new repository), base branch, agent and model, write the first prompt and start. It starts from your saved defaults.
 - **Git commands.** Merge, rebase, pull request, squash and branch from the Commands sheet, with conflict handling (abort), plus Share chat.
 - **Changes.** The branch's diff per file, with a button to wake a sleeping sandbox and an **Open pull request** button that uses your PR description setting.
@@ -149,7 +150,7 @@ npx expo lint
 ## Not built yet
 
 - Push notifications when a turn finishes. This needs a server change to store Expo push tokens and notify on completion.
-- Attachments and the terminal.
+- The terminal.
 - Creating or editing jobs, managing API keys, Netlify deploys and repo-wide environment variables (all done on desktop).
 - Uploading skills as a zip.
 - iOS has not been built or tested.
