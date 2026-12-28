@@ -237,7 +237,12 @@ function formatUsd(value: number): string {
 /** The "Push notifications" toggle. What gets sent follows the notification settings on your account. */
 function PushSection() {
   const push = usePush()
+  const settings = useSettings()
+  const update = useUpdateSettings()
   if (!push.supported) return null
+  const s = settings.data?.settings
+  const save = (patch: Partial<UserSettings>) =>
+    update.mutate(patch, { onError: (e) => Alert.alert("Couldn't save", e.message) })
   return (
     <>
       <SectionTitle>Notifications</SectionTitle>
@@ -257,7 +262,32 @@ function PushSection() {
             }}
           />
         </View>
+        <View className="min-h-12 flex-row items-center gap-3 border-t border-border px-3.5 py-2.5">
+          <View className="size-[18px]" />
+          <Text className="flex-1 text-[15px]">When an agent finishes</Text>
+          <Switch
+            checked={s?.notifyOnAgentFinished ?? true}
+            disabled={!s || update.isPending}
+            onCheckedChange={(on) => {
+              tap()
+              save({ notifyOnAgentFinished: on })
+            }}
+          />
+        </View>
+        <View className="min-h-12 flex-row items-center gap-3 border-t border-border px-3.5 py-2.5">
+          <View className="size-[18px]" />
+          <Text className="flex-1 text-[15px]">When an agent commits</Text>
+          <Switch
+            checked={s?.notifyOnAgentCommitted ?? true}
+            disabled={!s || update.isPending}
+            onCheckedChange={(on) => {
+              tap()
+              save({ notifyOnAgentCommitted: on })
+            }}
+          />
+        </View>
       </Group>
+      <Text className="mx-1 mt-2 text-[13px] text-muted-foreground">These apply to your whole account, including the web app.</Text>
       {push.blocked ? (
         <View className="mx-1 mt-2 flex-row items-center gap-2">
           <Text className="flex-1 text-[13px] text-muted-foreground">{"Notifications are turned off for Backgrounder in your phone's settings."}</Text>
