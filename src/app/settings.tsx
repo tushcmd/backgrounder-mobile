@@ -1,6 +1,7 @@
 import Constants from "expo-constants"
 import { useState } from "react"
-import { Alert, Pressable, ScrollView, View } from "react-native"
+import { Alert, Linking, Pressable, ScrollView, View } from "react-native"
+import { Switch } from "@/components/rn/switch"
 import { Group, refreshControl, Row, SectionTitle, Text } from "@/components/ui"
 import { SignedIn } from "@/components/signed-in"
 import { ChoiceDialog } from "@/components/ChoiceDialog"
@@ -18,6 +19,7 @@ import {
 } from "@/components/rn/alert-dialog"
 import { useCredits, useSessionUser, useSettings, useUpdateSettings } from "@/hooks/queries"
 import { usePullRefresh } from "@/hooks/usePullRefresh"
+import { usePush } from "@/hooks/usePush"
 import { useAuth } from "@/lib/auth"
 import { tap, warn } from "@/lib/haptics"
 import { THEME_LABELS, type ThemePref, useThemePref } from "@/lib/theme-pref"
@@ -142,6 +144,8 @@ function Settings() {
       </Group>
       <Text className="text-[13px] text-muted-foreground mx-1 mt-2">Add API keys and agent credentials on desktop.</Text>
 
+      <PushSection />
+
       <SectionTitle>Appearance</SectionTitle>
       <Group>
         <View className="flex-row gap-2 p-2">
@@ -228,4 +232,42 @@ function Settings() {
 function formatUsd(value: number): string {
   const sign = value < 0 ? "-" : ""
   return `${sign}$${Math.abs(value).toFixed(2)}`
+}
+
+/** The "Push notifications" toggle. What gets sent follows the notification settings on your account. */
+function PushSection() {
+  const push = usePush()
+  if (!push.supported) return null
+  return (
+    <>
+      <SectionTitle>Notifications</SectionTitle>
+      <Group>
+        <View className="min-h-12 flex-row items-center gap-3 px-3.5 py-2.5">
+          <Glyph name="bell" className="size-[18px] text-muted-foreground" />
+          <View className="flex-1">
+            <Text className="text-[15px]">Push notifications</Text>
+            <Text className="text-[13px] text-muted-foreground">When an agent finishes or fails</Text>
+          </View>
+          <Switch
+            checked={push.enabled}
+            disabled={push.busy || push.blocked}
+            onCheckedChange={(on) => {
+              tap()
+              void (on ? push.enable() : push.disable())
+            }}
+          />
+        </View>
+      </Group>
+      {push.blocked ? (
+        <View className="mx-1 mt-2 flex-row items-center gap-2">
+          <Text className="flex-1 text-[13px] text-muted-foreground">{"Notifications are turned off for Backgrounder in your phone's settings."}</Text>
+          <Pressable onPress={() => void Linking.openSettings()} className="rounded-md bg-muted px-3 py-1.5 active:bg-accent">
+            <Text className="text-[13px] font-medium">Open settings</Text>
+          </Pressable>
+        </View>
+      ) : push.error ? (
+        <Text className="mx-1 mt-2 text-[13px] text-destructive">{push.error}</Text>
+      ) : null}
+    </>
+  )
 }
