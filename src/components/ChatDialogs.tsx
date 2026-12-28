@@ -1,7 +1,7 @@
 // Rename and delete, shared by the header's title menu and the sidebar rows.
 
 import { useState } from "react"
-import { Alert } from "react-native"
+import { Alert } from "@/lib/alert"
 import {
   AlertDialog,
   AlertDialogAction,

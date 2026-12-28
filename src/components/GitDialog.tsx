@@ -4,7 +4,8 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
-import { ActivityIndicator, Alert, Linking, Pressable, View } from "react-native"
+import { ActivityIndicator, Linking, Pressable, View } from "react-native"
+import { Alert } from "@/lib/alert"
 import type { GitCommand } from "@/components/CommandsSheet"
 import { Glyph } from "@/components/icons"
 import { PickerSheet } from "@/components/PickerSheet"

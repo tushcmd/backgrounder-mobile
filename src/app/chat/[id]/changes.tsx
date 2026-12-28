@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from "expo-router"
 import { memo, useState } from "react"
-import { ActivityIndicator, Alert, FlatList, Linking, Pressable, View } from "react-native"
+import { ActivityIndicator, FlatList, Linking, Pressable, View } from "react-native"
+import { Alert } from "@/lib/alert"
 import { SignedIn } from "@/components/signed-in"
 import { Badge, Button, EmptyState, refreshControl, Text } from "@/components/ui"
 import { Glyph } from "@/components/icons"

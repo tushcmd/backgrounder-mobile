@@ -2,7 +2,8 @@
 
 import { useAttachments } from "@/hooks/useAttachments"
 import { useMemo, useState } from "react"
-import { Alert, View } from "react-native"
+import { View } from "react-native"
+import { Alert } from "@/lib/alert"
 import { Chip, Composer } from "@/components/Composer"
 import { PickerSheet, type PickerItem } from "@/components/PickerSheet"
 import { Text } from "@/components/rn/text"

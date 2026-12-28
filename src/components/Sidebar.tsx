@@ -3,7 +3,8 @@
 
 import { router } from "expo-router"
 import { useEffect, useMemo, useState } from "react"
-import { ActivityIndicator, Alert, BackHandler, FlatList, Linking, Pressable, View } from "react-native"
+import { ActivityIndicator, BackHandler, FlatList, Linking, Pressable, View } from "react-native"
+import { Alert } from "@/lib/alert"
 import Animated, { FadeIn, FadeOut, SlideInLeft, SlideOutLeft } from "react-native-reanimated"
 import { DeleteDialog, RenameDialog } from "@/components/ChatDialogs"
 import { Glyph, IconButton, type IconName } from "@/components/icons"

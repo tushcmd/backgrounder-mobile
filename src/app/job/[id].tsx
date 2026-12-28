@@ -1,5 +1,6 @@
 import { Stack, router, useLocalSearchParams } from "expo-router"
-import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, View } from "react-native"
+import { ActivityIndicator, Linking, Pressable, ScrollView, View } from "react-native"
+import { Alert } from "@/lib/alert"
 import { Button, Centered, Group, Row, refreshControl, RunStatusBadge, SectionTitle, Text } from "@/components/ui"
 import { Glyph } from "@/components/icons"
 import { Switch } from "@/components/rn/switch"
