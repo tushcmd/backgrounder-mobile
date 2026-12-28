@@ -6,6 +6,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ReactNode } from "react"
 import { ApiClient, normalizeServerUrl } from "./api"
 import { clearPersistedCache } from "./persist"
+import { unregisterPush } from "./push"
+import { pushApi, pushSupported, tokenStore } from "./pushNative"
 import { deleteItem, getItem, setItem } from "./storage"
 
 // Sign-in reuses the server's desktop flow, so no server changes are needed:
@@ -31,7 +33,8 @@ interface AuthContextValue {
   signIn: (serverUrl: string) => Promise<void>
   /** Finish sign-in from a deep link's query params; returns true if accepted. */
   completeSignIn: (params: Record<string, unknown>) => Promise<boolean>
-  signOut: () => Promise<void>
+  /** `expired` is a 401 from the server: the session is already invalid, so skip telling the server to stop pushing. */
+  signOut: (opts?: { expired?: boolean }) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -52,7 +55,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const queryClient = useQueryClient()
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async (opts?: { expired?: boolean }) => {
+    if (pushSupported) {
+      const current = state
+      if (!opts?.expired && current.status === "signedIn") {
+        // Stop this phone getting the account's notifications. Gives up after
+        // a few seconds and never throws, so sign-out always completes.
+        await unregisterPush({ api: pushApi(new ApiClient(current.serverUrl, current.token, () => {})), store: tokenStore })
+      } else {
+        await tokenStore.clear().catch(() => {})
+      }
+    }
     await deleteItem(TOKEN_KEY)
     // Don't leave the previous account's chats on screen or on disk.
     queryClient.clear()
@@ -61,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       status: "signedOut",
       serverUrl: s.status === "loading" ? null : s.serverUrl,
     }))
-  }, [queryClient])
+  }, [queryClient, state])
 
   const completeSignIn = useCallback(async (params: Record<string, unknown>) => {
     const flow = pending.current
@@ -101,7 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const api = useMemo(
     () =>
       state.status === "signedIn"
-        ? new ApiClient(state.serverUrl, state.token, () => void signOut())
+        ? new ApiClient(state.serverUrl, state.token, () => void signOut({ expired: true }))
         : null,
     [state, signOut]
   )

@@ -43,3 +43,7 @@ yarn-error.*
 .env
 .env.*
 !.env.example
+
+# Firebase config for Android push (kept out of git; see README)
+google-services.json
+*-firebase-adminsdk-*.json

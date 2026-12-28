@@ -68,7 +68,7 @@ The project is Apache-2.0. Files adapted from `jamesmurdza/background-agents` (A
 
 - **Desktop-only setup:** Netlify deploys, API keys and agent credentials, repository-wide environment variables, and creating or editing scheduled jobs. The app uses `desktopOnly()` in `src/lib/desktop.ts` to show a "set up on desktop" prompt with a share-link button. Don't open the mobile browser for these.
 - **Payments and credit purchases:** left out because of Apple's in-app purchase rules.
-- The terminal, skill zip upload and push notifications are not built yet. Push notifications depend on a server change that is still in review.
+- The terminal, skill zip upload and iOS push notifications are not built yet. Android push is built but needs the server's Expo push support (kind "expo" on /api/user/push-subscriptions) to be deployed; see README.
 
 ## Do not change without asking
 

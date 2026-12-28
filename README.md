@@ -34,6 +34,7 @@ The app follows the web app's mobile layout: a header with a menu button, a slid
 - **Skills.** See installed skills, search the registry or pick from the suggested list, install and remove.
 - **Environment variables.** Chat-level variables.
 - **Triggers.** Scheduled and webhook jobs with their last run, an enable switch, and a detail page with **Run now**, the prompt and run history. Each run links to its chat and PR.
+- **Push notifications.** A toggle in Settings registers this phone with the server, which then notifies when an agent finishes or fails (following your account's notification settings). Tapping a notification opens that chat. Android first; needs the server's Expo push support and a new native build (see below).
 - **Settings.** Account, credit balance and recent usage, default agent and model, PR description style, theme, sign out.
 - **Offline.** The last known data is cached on the device and shown when the server can't be reached.
 
@@ -93,6 +94,30 @@ eas build --platform ios --profile ios-simulator
 
 An iOS build for a real iPhone needs a paid Apple Developer account (TestFlight or ad hoc). iOS hasn't been tested yet.
 
+## Push notifications (Android)
+
+The app registers an Expo push token with `POST /api/user/push-subscriptions` (`kind: "expo"`) and the server sends through Expo. The server side is in `jamesmurdza/background-agents`; until it is deployed, turning the toggle on shows "This server doesn't support push notifications yet" and stays off. Push can't be tested in Expo Go or on an emulator: it needs a development or preview build on a physical phone.
+
+One-time setup for Android (nothing here is committed to git):
+
+1. In the [Firebase console](https://console.firebase.google.com), create a project and add an Android app with the package name `dev.tushdev.backgroundagents`. Download `google-services.json`.
+2. Give it to EAS as a file variable (it is read by `app.config.ts`):
+   ```bash
+   eas env:create --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --visibility secret --environment preview --environment production
+   ```
+   For a local build, keep the file at the project root instead; it is gitignored.
+3. In Firebase, go to Project settings, Service accounts, and generate a new private key (an FCM V1 service account). Upload it to EAS:
+   ```bash
+   eas credentials --platform android
+   ```
+   Choose the build profile, then Google Service Account, then "Manage your Google Service Account Key for Push Notifications (FCM V1)", and upload the JSON.
+4. Build and install a new native build (this is not an OTA update):
+   ```bash
+   eas build --platform android --profile preview
+   ```
+
+How it fits together: `src/lib/push.ts` holds the logic with no native imports (tested in `tests/push.test.ts`), `src/lib/pushNative.ts` wires in the real modules, `src/hooks/usePush.ts` drives the Settings toggle, and `src/components/PushListeners.tsx` handles taps and token changes.
+
 ## How sign-in works
 
 1. The app opens `{server}/auth/electron-start?state=<random>` in an auth browser session.
@@ -149,7 +174,7 @@ npx expo lint
 
 ## Not built yet
 
-- Push notifications when a turn finishes. This needs a server change to store Expo push tokens and notify on completion.
+- Push notifications on iOS (needs Apple credentials).
 - The terminal.
 - Creating or editing jobs, managing API keys, Netlify deploys and repo-wide environment variables (all done on desktop).
 - Uploading skills as a zip.

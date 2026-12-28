@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useLocalSearchParams } from "expo-router"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { ActivityIndicator, Alert, FlatList, Linking, View } from "react-native"
 import { CommandsSheet, type GitCommand } from "@/components/CommandsSheet"
 import { Chip, Composer } from "@/components/Composer"
@@ -12,6 +12,7 @@ import { Text } from "@/components/rn/text"
 import { Shell } from "@/components/Shell"
 import { SignedIn } from "@/components/signed-in"
 import { chatKey, useChat, useSendMessage, useStopAgent, useUpdateChat } from "@/hooks/queries"
+import { setActiveChat } from "@/lib/activeChat"
 import { useAttachments } from "@/hooks/useAttachments"
 import { useAgentStream } from "@/hooks/useAgentStream"
 import { useApi } from "@/lib/auth"
@@ -24,6 +25,11 @@ import { MessagesSkeleton } from "@/components/skeletons"
 
 export default function ChatRoute() {
   const { id } = useLocalSearchParams<{ id: string }>()
+  // So a push for the chat on screen doesn't pop up as a banner over it.
+  useEffect(() => {
+    setActiveChat(id)
+    return () => setActiveChat(null)
+  }, [id])
   return (
     <SignedIn>
       {/* Keyed so a draft never carries over to another chat. */}

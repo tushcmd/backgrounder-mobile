@@ -6,9 +6,11 @@ import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client
 import { Stack } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import { type ReactNode, useEffect, useState } from "react"
+import { Platform } from "react-native"
 import { KeyboardProvider } from "react-native-keyboard-controller"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { useCSSVariable, useUniwind } from "uniwind"
+import { PushListeners } from "@/components/PushListeners"
 import { AuthProvider } from "@/lib/auth"
 import { wireQueryFocus } from "@/lib/focus"
 import { persister, shouldPersist } from "@/lib/persist"
@@ -57,6 +59,7 @@ export default function RootLayout() {
       <Providers client={queryClient}>
         <AuthProvider>
           <StatusBar style={theme === "dark" ? "light" : "dark"} />
+          {Platform.OS !== "web" ? <PushListeners /> : null}
           <Stack
             screenOptions={{
               headerStyle: { backgroundColor: background },
