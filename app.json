@@ -39,6 +39,14 @@
         }
       ],
       "expo-document-picker",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#18181b",
+          "defaultChannel": "default"
+        }
+      ],
       "expo-font",
       [
         "expo-splash-screen",
