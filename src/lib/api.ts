@@ -224,6 +224,15 @@ export class ApiClient {
     return servers
   }
 
+  /** Registers this phone's Expo push token so the server can notify it. */
+  async registerPushToken(token: string): Promise<void> {
+    await this.request("/api/user/push-subscriptions", { method: "POST", body: JSON.stringify({ kind: "expo", endpoint: token }) })
+  }
+
+  async unregisterPushToken(token: string): Promise<void> {
+    await this.request("/api/user/push-subscriptions", { method: "DELETE", body: JSON.stringify({ endpoint: token }) })
+  }
+
   /** Whether the user's account is linked to an integration, and where to link it. */
   async mcpAccount(slug: string): Promise<McpAccount> {
     return this.request<McpAccount>(`/api/mcp/connect/${encodeURIComponent(slug)}`)
