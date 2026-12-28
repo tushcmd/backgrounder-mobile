@@ -13,6 +13,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ? "./google-services.json"
       : undefined)
 
+  const arm64Only: [string, Record<string, unknown>][] =
+    process.env.EAS_BUILD_PROFILE === "preview"
+      ? [["expo-build-properties", { android: { buildArchs: ["arm64-v8a"] } }]]
+      : []
+
   return {
     ...config,
     // Always set in app.json; here only to satisfy the type.
@@ -23,6 +28,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         (plugin) => plugin !== "expo-status-bar"
       ),
       "expo-status-bar",
+      // The shareable preview APK ships only the 64-bit ARM code (nearly every
+      // phone), about half the size. Other profiles keep every architecture:
+      // production's app bundle is split per device by Google Play anyway, and
+      // "preview-universal" is the big APK for emulators and old phones.
+      ...arm64Only,
     ],
     android: {
       ...config.android,

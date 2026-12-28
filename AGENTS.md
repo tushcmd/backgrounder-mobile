@@ -90,7 +90,8 @@ npm run typecheck && npm test && npx expo lint
 ## Builds
 
 ```bash
-eas build --platform android --profile preview        # APK
+eas build --platform android --profile preview        # APK, arm64 only (about half the size)
+eas build --platform android --profile preview-universal  # APK for emulators and old 32-bit phones
 eas build --platform ios --profile ios-simulator      # simulator build, no Apple account
 ```
 

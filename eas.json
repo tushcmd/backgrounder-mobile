@@ -23,6 +23,9 @@
         "simulator": true
       }
     },
-    "production": {}
+    "production": {},
+    "preview-universal": {
+      "extends": "preview"
+    }
   }
 }

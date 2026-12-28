@@ -87,6 +87,8 @@ After changing dependencies, run `npx expo install --check`. If `node_modules` l
 ```bash
 # Android APK (installs directly)
 eas build --platform android --profile preview
+# For an x86 emulator or an old 32-bit phone, use the larger universal APK instead:
+# eas build --platform android --profile preview-universal
 
 # iOS simulator build (Mac with Xcode, no Apple Developer account needed)
 eas build --platform ios --profile ios-simulator
