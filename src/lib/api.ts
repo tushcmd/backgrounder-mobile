@@ -77,6 +77,19 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * A multipart file part. The global fetch is expo/fetch, which can't read React
+ * Native's `{ uri, name, type }` parts: it wants a Blob or anything with
+ * `bytes()`. So we hand it the name and type, and read the file when it asks.
+ * expo-file-system is loaded lazily so the pure tests don't need native code.
+ */
+function filePart(f: Attachment): Blob {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { File } = require("expo-file-system") as { File: new (uri: string) => { bytes(): Promise<Uint8Array> } }
+  const file = new File(f.uri)
+  return { name: f.name, type: f.mimeType, size: f.size ?? 0, bytes: () => file.bytes() } as unknown as Blob
+}
+
 export class ApiClient {
   constructor(
     readonly baseUrl: string,
@@ -133,7 +146,7 @@ export class ApiClient {
     if (files.length) {
       const form = new FormData()
       form.append("payload", JSON.stringify(payload))
-      files.forEach((f, i) => form.append(`file-${i}`, { uri: f.uri, name: f.name, type: f.mimeType } as unknown as Blob))
+      files.forEach((f, i) => form.append(`file-${i}`, filePart(f)))
       body = form
     } else {
       body = JSON.stringify(payload)
