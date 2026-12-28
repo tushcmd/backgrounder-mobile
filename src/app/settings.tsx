@@ -57,6 +57,10 @@ export default function SettingsScreen() {
   )
 }
 
+const PRIVACY_URL = "https://backgrounder.dev/privacy"
+const DOCS_URL = "https://docs.backgrounder.dev"
+const LICENSES_URL = "https://github.com/tushcmd/backgrounder-mobile/blob/main/NOTICE"
+
 function Settings() {
   const { state, signOut } = useAuth()
   const user = useSessionUser()
@@ -144,6 +148,25 @@ function Settings() {
       </Group>
       <Text className="text-[13px] text-muted-foreground mx-1 mt-2">Add API keys and agent credentials on desktop.</Text>
 
+      <SectionTitle>Git</SectionTitle>
+      <Group>
+        <View className="min-h-12 flex-row items-center gap-3 px-3.5 py-2.5">
+          <Glyph name="git-branch" className="size-[18px] text-muted-foreground" />
+          <View className="flex-1">
+            <Text className="text-[15px]">Enable pre-push hooks</Text>
+            <Text className="text-[13px] text-muted-foreground">Run pre-push hooks during autopush. When disabled, autopush uses --no-verify.</Text>
+          </View>
+          <Switch
+            checked={s?.enablePrepushHooks ?? false}
+            disabled={!s || update.isPending}
+            onCheckedChange={(on) => {
+              tap()
+              save({ enablePrepushHooks: on })
+            }}
+          />
+        </View>
+      </Group>
+
       <PushSection />
 
       <SectionTitle>Appearance</SectionTitle>
@@ -175,7 +198,13 @@ function Settings() {
         <Row label="Sign out" icon="log-out" destructive onPress={() => setConfirmingSignOut(true)} last />
       </Group>
 
-      <Text className="text-[13px] text-muted-foreground mt-8 text-center">Backgrounder {Constants.expoConfig?.version ?? ""}</Text>
+      <SectionTitle>About</SectionTitle>
+      <Group>
+        <Row label="Version" value={Constants.expoConfig?.version ?? ""} icon="info" />
+        <Row label="Privacy policy" icon="lock" onPress={() => void Linking.openURL(PRIVACY_URL)} />
+        <Row label="Documentation" icon="book-open" onPress={() => void Linking.openURL(DOCS_URL)} />
+        <Row label="Open-source licenses" icon="file-text" onPress={() => void Linking.openURL(LICENSES_URL)} last />
+      </Group>
 
       <PickerSheet
         visible={picker === "agent"}

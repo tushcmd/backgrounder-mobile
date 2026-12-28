@@ -193,6 +193,8 @@ export interface UserSettings {
   defaultPrDescriptionType: "short" | "long" | "commits" | "none"
   notifyOnAgentFinished: boolean
   notifyOnAgentCommitted: boolean
+  /** Run pre-push hooks during autopush; off means autopush uses --no-verify. Off by default. */
+  enablePrepushHooks: boolean
   [key: string]: unknown
 }
 
