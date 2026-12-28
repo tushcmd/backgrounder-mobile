@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react"
-import { Alert } from "react-native"
+import { Alert } from "@/lib/alert"
 import { addAttachments, type Attachment } from "@/lib/attachments"
 import { describeError } from "@/lib/api"
 import { pickFiles, pickPhotos } from "@/lib/pickers"

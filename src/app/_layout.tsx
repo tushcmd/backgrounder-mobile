@@ -10,6 +10,7 @@ import { Platform } from "react-native"
 import { KeyboardProvider } from "react-native-keyboard-controller"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { useCSSVariable, useUniwind } from "uniwind"
+import { AlertHost } from "@/components/AlertHost"
 import { PushListeners } from "@/components/PushListeners"
 import { AuthProvider } from "@/lib/auth"
 import { wireQueryFocus } from "@/lib/focus"
@@ -80,6 +81,7 @@ export default function RootLayout() {
             <Stack.Screen name="job/[id]" options={{ title: "Job" }} />
           </Stack>
           <PortalHost />
+          <AlertHost />
         </AuthProvider>
       </Providers>
       </KeyboardProvider>

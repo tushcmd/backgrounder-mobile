@@ -1,6 +1,7 @@
 import Constants from "expo-constants"
 import { useState } from "react"
-import { Alert, Linking, Pressable, ScrollView, View } from "react-native"
+import { Linking, Pressable, ScrollView, View } from "react-native"
+import { Alert } from "@/lib/alert"
 import { Switch } from "@/components/rn/switch"
 import { Group, refreshControl, Row, SectionTitle, Text } from "@/components/ui"
 import { SignedIn } from "@/components/signed-in"

@@ -2,7 +2,8 @@
 
 import { useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
-import { Alert, ScrollView, Share, View } from "react-native"
+import { ScrollView, Share, View } from "react-native"
+import { Alert } from "@/lib/alert"
 import { BottomSheet, SheetRow } from "@/components/BottomSheet"
 import { Button } from "@/components/rn/button"
 import { Text } from "@/components/rn/text"
