@@ -1,6 +1,7 @@
 import { memo, useState } from "react"
 import { Platform, Pressable, View } from "react-native"
 import Markdown from "react-native-markdown-display"
+import { CodeBlock } from "@/components/CodeBlock"
 import { Glyph } from "@/components/icons"
 import { Text } from "@/components/rn/text"
 import { useCSSVariable } from "uniwind"
@@ -71,7 +72,7 @@ export const MessageView = memo(function MessageView({
     <View className="gap-2">
       {blocks.map((block, i) =>
         block.type === "text" ? (
-          <Markdown key={i} style={markdownStyles(colors, !!message.isError)}>
+          <Markdown key={i} style={markdownStyles(colors, !!message.isError)} rules={codeRules}>
             {block.text}
           </Markdown>
         ) : (
@@ -82,6 +83,14 @@ export const MessageView = memo(function MessageView({
     </View>
   )
 })
+
+// Fenced and indented code blocks get syntax colours; inline code keeps the library's look.
+const codeRules = {
+  fence: (node: { key: string; content: string; sourceInfo?: string }) => (
+    <CodeBlock key={node.key} code={node.content} lang={node.sourceInfo} />
+  ),
+  code_block: (node: { key: string; content: string }) => <CodeBlock key={node.key} code={node.content} />,
+}
 
 function ToolCallList({ toolCalls }: { toolCalls: ToolCall[] }) {
   return (
