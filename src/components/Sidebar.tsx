@@ -418,7 +418,7 @@ function AccountMenu({
               <Text>Cancel</Text>
             </AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive"
+              variant="destructive"
               onPress={() => {
                 warn()
                 void signOut()

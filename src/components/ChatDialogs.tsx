@@ -90,7 +90,7 @@ export function DeleteDialog({
             <Text>Cancel</Text>
           </AlertDialogCancel>
           <AlertDialogAction
-            className="bg-destructive"
+            variant="destructive"
             onPress={() => {
               if (!chat) return
               warn()

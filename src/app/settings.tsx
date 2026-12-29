@@ -246,7 +246,7 @@ function Settings() {
             <AlertDialogCancel>
               <Text>Cancel</Text>
             </AlertDialogCancel>
-            <AlertDialogAction className="bg-destructive" onPress={() => {
+            <AlertDialogAction variant="destructive" onPress={() => {
                 warn()
                 void signOut()
               }}>
