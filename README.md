@@ -2,9 +2,9 @@
 
 An Expo (SDK 58) client for [background-agents](https://github.com/jamesmurdza/background-agents). Check on your coding agents, watch them work live, send follow-ups and stop runs from your phone.
 
-It talks to an existing background-agents deployment (the Next.js `web` package) over its API. **No server changes are needed.**
+It talks to an existing background-agents deployment (the Next.js `web` package) over its API. **No server changes are needed**, except for push notifications (see below).
 
-**Pre-release:** [v0.1.0](https://github.com/tushcmd/backgrounder-mobile/releases/tag/v0.1.0) — an Android APK and an iOS Simulator build.
+**Pre-releases:** an Android APK and an iOS Simulator build on the [Releases](https://github.com/tushcmd/backgrounder-mobile/releases) page.
 
 ## What works
 <p align="center">
@@ -23,7 +23,7 @@ The app follows the web app's mobile layout: a header with a menu button, a slid
 - **Sign in with GitHub.** Reuses the server's desktop sign-in flow. The sign-in screen links to the privacy policy.
 - **Sidebar.** Search, new chat, a repository filter, chats grouped by repository with branches nested under their parent, and a per-chat menu (rename, pin, branch, archive, delete). Triggers are listed here too. The avatar at the bottom opens Settings, Help, Docs and Sign out.
 - **Header.** Chat title menu (rename, view changes, environment variables, skills, delete), credit warning, help, and a Commands sheet.
-- **Chat view.** Markdown replies and collapsible tool calls, with the output shown on tap.
+- **Chat view.** Markdown replies with syntax-highlighted code blocks (highlight.js, using the web app's colours for light and dark) and collapsible tool calls, with the output shown on tap.
 - **Live output.** Follows the running agent turn over Server-Sent Events and reconnects from the last cursor. The server closes the stream on purpose every ~4 minutes, and the app also reconnects when it returns from the background.
 - **Composer.** Repo and branch, an Edit/Plan switch, MCP, and agent and model pickers (agents and models with no API key are greyed out). Send follow-ups with the chat's agent and model, or stop a running agent.
 - **Attachments.** Attach photos or files to a message with the paperclip, up to 20 files and 4 MB in total (the web limits). Needs a new native build for the pickers.
@@ -34,8 +34,8 @@ The app follows the web app's mobile layout: a header with a menu button, a slid
 - **Skills.** See installed skills, search the registry or pick from the suggested list, install and remove.
 - **Environment variables.** Chat-level variables.
 - **Triggers.** Scheduled and webhook jobs with their last run, an enable switch, and a detail page with **Run now**, the prompt and run history. Each run links to its chat and PR.
-- **Push notifications.** A toggle in Settings registers this phone with the server, which then notifies when an agent finishes or fails (following your account's notification settings). Tapping a notification opens that chat. Android first; needs the server's Expo push support and a new native build (see below).
-- **Settings.** Account, credit balance and recent usage, default agent and model, PR description style, theme, sign out.
+- **Push notifications.** A toggle in Settings registers this phone with the server, which then notifies when an agent finishes or fails (following your account's notification settings). Tapping a notification opens that chat. Two switches under it choose whether to be told when an agent finishes or commits; they are account settings, shared with the web app. Android first; needs the server's Expo push support and a new native build (see below).
+- **Settings.** Account, credit balance and recent usage, default agent and model, PR description style, the pre-push hooks switch (Git), notifications, theme, an About section (version, privacy policy, docs, open-source licenses) and sign out.
 - **Offline.** The last known data is cached on the device and shown when the server can't be reached.
 
 Things that are set up on desktop (Netlify deploys, API keys and agent credentials, repo-wide environment variables, creating or editing jobs) show a "set up on desktop" prompt with a share-link button instead of opening the mobile browser.
@@ -50,6 +50,7 @@ The source artwork is in `assets/source/` (the light and dark mask SVGs, plus a 
 | `icon-dark.png` | iOS dark-mode icon (transparent) |
 | `android-icon-foreground.png` | Android adaptive icon, on a white background, kept inside the safe zone |
 | `android-icon-monochrome.png` | Android 13+ themed icon |
+| `notification-icon.png` | Android notification icon: the same mark cropped to fill its canvas (white on transparent), because the themed icon's margins made it look tiny |
 | `splash-icon.png` / `splash-icon-dark.png` | splash screen on `#fcfcfc` / `#070709` (the app's background colours) |
 | `favicon.png` | web |
 
@@ -65,6 +66,8 @@ Icon and splash changes only show up in a new native build.
 - `src/lib/theme.ts` keeps hex copies of the tokens for the few places that need a colour value rather than a class (navigation header and tab bar).
 
 Screens and components are styled with `className` only. There is no `StyleSheet`.
+
+Dialogs: errors and confirmations use `Alert` from `src/lib/alert.ts`, which has React Native's call shape but draws an in-app dialog (`AlertHost`, mounted once in the root layout). Don't import `Alert` from `react-native`.
 
 Uniwind setup needed new native modules (`react-native-svg`, `react-native-reanimated`, `react-native-worklets`), so this version needs a **new development build**.
 
@@ -85,7 +88,7 @@ After changing dependencies, run `npx expo install --check`. If `node_modules` l
 ## Build
 
 ```bash
-# Android APK (installs directly)
+# Android APK (installs directly). arm64 only, about half the size of a universal build.
 eas build --platform android --profile preview
 # For an x86 emulator or an old 32-bit phone, use the larger universal APK instead:
 # eas build --platform android --profile preview-universal
@@ -112,7 +115,7 @@ One-time setup for Android (nothing here is committed to git):
    ```bash
    eas credentials --platform android
    ```
-   Choose the build profile, then Google Service Account, then "Manage your Google Service Account Key for Push Notifications (FCM V1)", and upload the JSON.
+   Choose a build profile (the key is stored for the app, so it works for every profile), then Google Service Account, then "Manage your Google Service Account Key for Push Notifications (FCM V1)", and upload the JSON.
 4. Build and install a new native build (this is not an OTA update):
    ```bash
    eas build --platform android --profile preview
@@ -150,7 +153,7 @@ src/
     rn/                  React Native Reusables components (Uniwind)
     Shell, AppHeader, Sidebar, SearchOverlay, Composer   the web mobile layout
     CommandsSheet, GitDialog, McpSheet, HelpSheet, BottomSheet, PickerSheet, ChatDialogs
-    MessageView.tsx, skeletons.tsx, icons.tsx, ui.tsx
+    MessageView.tsx, CodeBlock.tsx, AlertHost.tsx, skeletons.tsx, icons.tsx, ui.tsx
   global.css             Tailwind v4 + Uniwind + theme tokens
   hooks/
     queries.ts           TanStack Query: chats, jobs, settings, repos, changes, PRs
@@ -161,6 +164,9 @@ src/
     agentStream.ts, sse.ts  SSE stream with cursor reconnect (pure, tested)
     persist.ts           query cache saved to a file for offline use
     desktop.ts           "set up on desktop" prompt
+    alert.ts             in-app replacement for Alert (pure queue, tested)
+    highlight.ts         code highlighting for chat (highlight.js, web palettes)
+    push.ts, pushNative.ts  push registration logic (pure, tested) and its native wiring
     types.ts             API types (hand-copied from packages/common, which isn't published)
     vendor/              agent, model and MCP lists copied from the web app
 tests/                   node:test unit tests

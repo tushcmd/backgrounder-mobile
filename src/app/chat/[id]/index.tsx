@@ -159,7 +159,7 @@ function ChatScreen({ id }: { id: string }) {
         attachments={attach.items}
         onAttach={attach.choose}
         onRemoveAttachment={attach.remove}
-        placeholder={running ? "Agent is working…" : "Ask the agent…"}
+        placeholder={running ? "Agent is working…" : "Message…"}
         onSend={onSend}
         canSend={!running && !send.isPending && !!draft.trim()}
         sending={send.isPending}
