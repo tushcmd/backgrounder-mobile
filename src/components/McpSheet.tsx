@@ -53,7 +53,12 @@ export function McpChip({ chatId }: { chatId: string }) {
     if (account.connected) return true
     const url = account.installUrl ?? account.authUrl
     if (!url) throw new Error(`Can't link ${i.name} right now.`)
-    await WebBrowser.openAuthSessionAsync(url, NEVER_MATCHES)
+    try {
+      await WebBrowser.openAuthSessionAsync(url, NEVER_MATCHES)
+    } catch {
+      // The raw error names native modules; say what happened instead.
+      throw new Error(`Couldn't open the browser to link ${i.name}. Close any other browser sheet and try again.`)
+    }
     const after = await queryClient.fetchQuery({ queryKey: ["mcp-account", i.slug], queryFn: () => api.mcpAccount(i.slug), staleTime: 0 })
     return after.connected
   }

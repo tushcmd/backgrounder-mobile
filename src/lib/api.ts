@@ -67,6 +67,8 @@ export function describeError(e: unknown): string {
   if (e instanceof ApiError) return e.message
   const raw = e instanceof Error ? e.message : String(e)
   if (/network|fetch|java\.|timed? ?out|connect|unable to resolve|socket|offline|ECONN/i.test(raw)) return NETWORK_MESSAGE
+  // Native module failures read like "Call to function 'X.y' has been rejected"; nobody can act on that.
+  if (/call to function .* has been rejected/i.test(raw)) return "Something went wrong on this device. Please try again."
   return readableError(raw) || "Something went wrong."
 }
 
