@@ -82,7 +82,7 @@ function NewChat() {
   return (
     <Shell>
       <View className="flex-1 items-center justify-center px-8">
-        <Text className="text-center text-2xl font-semibold">What do you want to build?</Text>
+        <Text className="text-center text-2xl font-semibold">What would you like to build?</Text>
       </View>
       <Composer
         value={prompt}
@@ -90,7 +90,7 @@ function NewChat() {
         attachments={attach.items}
         onAttach={attach.choose}
         onRemoveAttachment={attach.remove}
-        placeholder="Describe a task…"
+        placeholder="Message…"
         onSend={send}
         canSend={canSend}
         sending={create.isPending}
