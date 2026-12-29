@@ -17,6 +17,7 @@ It includes code from other projects, used under their own licenses:
      src/lib/vendor/agent-models.ts
      src/lib/vendor/mcp.ts
      src/global.css (theme tokens)
+     src/lib/highlight.ts (syntax colours and token mapping)
 
 2. React Native Reusables (MIT License)
    https://github.com/founded-labs/react-native-reusables

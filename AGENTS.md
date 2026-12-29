@@ -42,7 +42,7 @@ Docs: https://docs.expo.dev/eas/index.md
 
 # This project: Backgrounder (mobile)
 
-An Expo SDK 58 client for the web app in `jamesmurdza/background-agents` (Next.js, `packages/web`). It talks to a deployed server over its API. **No server changes are needed or assumed.** Read `README.md` for the feature list and layout.
+An Expo SDK 58 client for the web app in `jamesmurdza/background-agents` (Next.js, `packages/web`). It talks to a deployed server over its API. **No server changes are needed or assumed**, apart from push notifications (the server must accept `kind: "expo"` tokens). Read `README.md` for the feature list and layout.
 
 ## Stack and conventions
 
@@ -53,6 +53,7 @@ An Expo SDK 58 client for the web app in `jamesmurdza/background-agents` (Next.j
 - Loading states use skeletons from `src/components/skeletons.tsx`, not spinners. Spinners stay only on buttons and the "agent running" indicator.
 - Layout follows the web app's mobile layout (header, slide-in sidebar, composer). There are no tabs. When unsure how something should look or behave, read the web code and match it.
 - Alerts and confirmations use `Alert` from `@/lib/alert` (same call shape as React Native's, drawn in the app's own style by `AlertHost`). Never import `Alert` from `react-native`.
+- Code blocks in chat use `CodeBlock` and `src/lib/highlight.ts`, which copy the web app's highlight.js token mapping and `--sh-*` palettes. Keep them in sync with the web.
 - Haptics and storage go through `src/lib/haptics.ts` and `src/lib/storage.ts`.
 
 ## Talking to the server

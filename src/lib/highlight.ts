@@ -1,3 +1,5 @@
+// Adapted from jamesmurdza/background-agents (Apache-2.0).
+// Copyright 2026 James Murdza and Daytona Platforms Inc. Modified by Muturi David.
 // Syntax highlighting for code blocks in chat. Same engine as the web app
 // (highlight.js, common languages) and the same token-to-colour mapping and
 // palettes as the web's globals.css, so a snippet looks alike on both.
